@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jejak-waktu-offline-v9';
+const CACHE_NAME = 'jejak-waktu-offline-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -31,6 +31,12 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
