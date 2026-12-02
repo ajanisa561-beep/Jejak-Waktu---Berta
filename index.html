@@ -1,42 +1,2477 @@
-const CACHE_NAME = 'jejak-waktu-offline-v15';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './bg-berta.jpg',
-  './bg-jadwal-tugas-fokus.jpg',
-  './bg-timer%20pomodoro.jpg',
-  './sapaan-berta.mp3'
-];
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Jejak Waktu" />
+  <title>Jejak Waktu</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent: #f59e0b;
+      --blue: #2563eb;
+      --purple: #7c3aed;
+      --text: #0f172a;
+      --muted: #334155;
+      --border: #7dd3fc;
+      --radius: 20px;
+    }
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(ASSETS.map((url) => cache.add(url)))
-    )
-  );
-  self.skipWaiting();
-});
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
-});
+    html, body {
+      background: #ffffff !important;
+      background-image: none !important;
+      color: var(--text);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
 
-self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        return res;
-      })
-      .catch(() => caches.match(event.request))
-  );
-});
+    body {
+      padding-bottom: 94px;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      background: #ffffff;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 4px 10px 4px;
+    }
+
+    .brand-greet span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .brand-greet strong {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f0f9ff;
+      border: 1px solid var(--border);
+      color: var(--primary-dark);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .status-badge.offline .status-dot {
+      background: #f59e0b;
+    }
+
+    /* Page Dots */
+    .page-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .page-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      transition: all 0.25s ease;
+    }
+
+    .page-dot.active {
+      width: 22px;
+      background: var(--primary);
+    }
+
+    /* Swipe Viewport & Track */
+    .swipe-viewport {
+      width: 100%;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .swipe-track {
+      display: flex;
+      width: 400%;
+      transition: transform 0.28s cubic-bezier(0.25, 0.85, 0.35, 1);
+      will-change: transform;
+      align-items: flex-start;
+    }
+
+    .swipe-track.dragging {
+      transition: none;
+    }
+
+    .panel-section {
+      width: 25%;
+      flex-shrink: 0;
+      padding: 0 2px;
+    }
+
+    /* ==========================================
+       PANEL 1: ROOM CHAT BERTA (BG TERANG)
+       ========================================== */
+    .berta-room-card {
+      position: relative;
+      height: calc(100vh - 166px);
+      min-height: 480px;
+      border-radius: 22px;
+      border: 1.5px solid #7dd3fc;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.42)), url('./bg-berta.jpg');
+      background-size: cover;
+      background-position: center top;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.12);
+    }
+
+    .berta-room-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid #bae6fd;
+      z-index: 2;
+    }
+
+    .berta-room-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .berta-avatar-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .berta-room-title strong {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .berta-room-title span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .btn-clear-chat {
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    /* Area Teks Percakapan */
+    .berta-chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px 154px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+    }
+
+    .chat-bubble {
+      max-width: 84%;
+      padding: 10px 13px;
+      border-radius: 16px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      font-weight: 600;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+      word-wrap: break-word;
+    }
+
+    .chat-bubble.berta {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+      border: 1px solid #bae6fd;
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: #0284c7;
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-bubble.interim {
+      align-self: flex-end;
+      background: rgba(2, 132, 199, 0.82);
+      color: #ffffff;
+      font-style: italic;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-sender-tag {
+      display: block;
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 3px;
+      opacity: 0.78;
+    }
+
+    /* Dock Mikrofon Tengah Bawah + Input Teks */
+    .berta-mic-dock {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 8px 10px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(to top, rgba(255, 255, 255, 0.95) 68%, rgba(255, 255, 255, 0) 100%);
+      z-index: 3;
+    }
+
+    .berta-mic-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 3.5px solid #ffffff;
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(2, 132, 199, 0.35);
+      transition: transform 0.16s ease, background 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .berta-mic-btn:active {
+      transform: scale(0.94);
+    }
+
+    .berta-mic-btn.speaking {
+      background: #0ea5e9;
+      border-color: #bae6fd;
+    }
+
+    .berta-mic-btn.listening {
+      background: #d97706;
+      border-color: #fde68a;
+      animation: pulseRing 1.4s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.5); }
+      70% { box-shadow: 0 0 0 16px rgba(217, 119, 6, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+    }
+
+    .berta-mic-btn svg {
+      width: 26px;
+      height: 26px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .berta-mic-hint {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid #bae6fd;
+    }
+
+    .berta-type-row {
+      width: 100%;
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .berta-type-row input {
+      flex: 1;
+      padding: 9px 13px;
+      border-radius: 999px;
+      border: 1.5px solid #bae6fd;
+      font-size: 0.82rem;
+      background: #ffffff;
+    }
+
+    .berta-send-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 0 16px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ==========================================
+       KOTAK KARTU (BG TERANG & TERLIHAT)
+       ========================================== */
+    .card {
+      background-image: linear-gradient(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.52)), url('./bg-jadwal-tugas-fokus.jpg');
+      background-size: cover;
+      background-position: center center;
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 14px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.08);
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.82);
+      padding: 6px 10px;
+      border-radius: 11px;
+    }
+
+    .task-counter-badge {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--primary-dark);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .sub-switch-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f0f9ff;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .sub-tab-btn {
+      background: transparent;
+      border: none;
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.22);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .collapsible-box {
+      display: none;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px dashed #0284c7;
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .collapsible-box.open {
+      display: block;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .input-row .field {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* ==========================================
+       KALENDER TANGGAL (1 - 30/31)
+       ========================================== */
+    .cal-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 6px 10px;
+      border-radius: 11px;
+    }
+
+    .cal-header-row strong {
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .cal-dow-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 4px 0;
+      border-radius: 8px;
+    }
+
+    .cal-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+
+    .cal-day-cell {
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1px solid #bae6fd;
+      background: rgba(255, 255, 255, 0.86);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cal-day-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day-cell.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .cal-day-cell.today:not(.selected) {
+      border: 2px solid var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 2px;
+    }
+
+    .cal-day-cell.selected .cal-dot {
+      background: #ffffff;
+    }
+
+    .sync-meta-line {
+      font-size: 0.68rem;
+      color: var(--text);
+      margin-bottom: 10px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 4px 10px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    /* Tab Hari Kuliah Paten */
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .day-tab {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid #bae6fd;
+      border-radius: 10px;
+      padding: 8px 2px;
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .day-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* List Item & To-Do Checkbox */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .agenda-item {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #bae6fd;
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .agenda-item.org-type {
+      border-left-color: var(--purple);
+    }
+
+    .agenda-item.cal-type {
+      border-left-color: var(--blue);
+    }
+
+    .empty-box-note {
+      text-align: center;
+      color: #0f172a;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: 12px;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .todo-check {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      margin-top: 1px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .agenda-main strong {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .agenda-main span {
+      display: block;
+      font-size: 0.71rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tag-pill {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .tag-pill.kuliah { background: #dbeafe; color: #1d4ed8; }
+    .tag-pill.organisasi { background: #f3e8ff; color: #6d28d9; }
+
+    .btn-del-mini {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    /* ==========================================
+       PANEL 4: FOKUS (BG-TIMER POMODORO TERANG)
+       ========================================== */
+    .timer-box {
+      background-image: linear-gradient(rgba(12, 45, 72, 0.52), rgba(15, 23, 42, 0.62)), url('./bg-timer%20pomodoro.jpg');
+      background-size: cover;
+      background-position: center;
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 14px;
+      border: 1.5px solid #7dd3fc;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+    }
+
+    .timer-mode-tabs-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .t-mode-btn {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      border-radius: 11px;
+      padding: 9px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .t-mode-btn.active {
+      background: var(--primary);
+      border-color: #bae6fd;
+      color: #ffffff;
+    }
+
+    .hms-readout {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 8px 0 4px 0;
+    }
+
+    .hms-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 8px 10px;
+      min-width: 68px;
+    }
+
+    .hms-num {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hms-lbl {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+
+    .hms-sep {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .timer-sub {
+      font-size: 0.74rem;
+      color: #ffffff;
+      font-weight: 700;
+      margin: 6px 0 12px 0;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .timer-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-timer-start {
+      background: #10b981;
+      color: #ffffff;
+      border: none;
+      padding: 11px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-timer-finish {
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      padding: 11px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    /* Pop-up Zoom-Out Pomodoro */
+    .zoomout-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 120;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    .zoomout-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .zoomout-modal {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 18px;
+      border: 1px solid #bae6fd;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.25);
+      transform: scale(1.16);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .zoomout-backdrop.open .zoomout-modal {
+      transform: scale(1);
+    }
+
+    .zoomout-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .zoomout-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn-cancel-modal {
+      background: #f1f5f9;
+      color: var(--text);
+      border: none;
+      padding: 11px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .week-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      height: 140px;
+      align-items: flex-end;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      padding: 14px 8px 8px 8px;
+      margin-bottom: 12px;
+    }
+
+    .w-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+
+    .w-val {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .w-fill {
+      width: 100%;
+      max-width: 24px;
+      background: var(--primary);
+      border-radius: 6px 6px 3px 3px;
+      min-height: 5px;
+      transition: height 0.3s ease;
+    }
+
+    .w-lbl {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 6px;
+    }
+
+    /* ==========================================
+       BOTTOM NAVIGATION BAR — AREA PENCET LUAS
+       ========================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1.5px solid #e2e8f0;
+      display: flex;
+      justify-content: center;
+      z-index: 95;
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
+      padding-bottom: env(safe-area-inset-bottom);
+      user-select: none;
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      position: relative;
+    }
+
+    .nav-indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 25%;
+      height: 4px;
+      display: flex;
+      justify-content: center;
+      transition: transform 0.28s cubic-bezier(0.25, 0.85, 0.35, 1);
+      pointer-events: none;
+    }
+
+    .nav-indicator::after {
+      content: '';
+      width: 46px;
+      height: 4px;
+      background: var(--primary);
+      border-radius: 0 0 6px 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      min-height: 76px;
+      width: 100%;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:active {
+      background-color: #f0f9ff;
+    }
+
+    .nav-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background-color: rgba(224, 242, 254, 0.35);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 150;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header -->
+    <div class="topbar">
+      <div class="brand-greet">
+        <span id="todayDateLabel">Kamis, 3 Desember 2026</span>
+        <strong>Jejak Waktu</strong>
+      </div>
+      <div id="connStatus" class="status-badge">
+        <span class="status-dot"></span>
+        <span id="connText">Offline Ready</span>
+      </div>
+    </div>
+
+    <!-- Dots -->
+    <div class="page-dots">
+      <div class="page-dot active" id="dot-0"></div>
+      <div class="page-dot" id="dot-1"></div>
+      <div class="page-dot" id="dot-2"></div>
+      <div class="page-dot" id="dot-3"></div>
+    </div>
+
+    <!-- SWIPE CONTAINER -->
+    <div class="swipe-viewport" id="swipeViewport">
+      <div class="swipe-track" id="swipeTrack">
+
+        <!-- ========================================== -->
+        <!-- PANEL 1: ROOM CHAT BERTA                   -->
+        <!-- ========================================== -->
+        <div id="panel-home" class="panel-section">
+          <div class="berta-room-card">
+            <div class="berta-room-header">
+              <div class="berta-room-title">
+                <div class="berta-avatar-dot">B</div>
+                <div>
+                  <strong>Berta</strong>
+                  <span id="bertaHeaderStatus">Room Chat Asisten Pribadi</span>
+                </div>
+              </div>
+              <button type="button" class="btn-clear-chat" onclick="resetBertaChat()">Bersihkan</button>
+            </div>
+
+            <div class="berta-chat-feed" id="bertaChatFeed">
+              <div class="chat-bubble berta">
+                <span class="chat-sender-tag">Berta</span>
+                Tekan tombol mikrofon di bawah untuk mulai ngobrol, atau ketik pertanyaanmu langsung di kolom bawah ya!
+              </div>
+            </div>
+
+            <div class="berta-mic-dock">
+              <button type="button" class="berta-mic-btn" id="bertaOrbBtn" onclick="toggleBertaSession()" aria-label="Mikrofon Berta">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" y1="19" x2="12" y2="23"/>
+                  <line x1="8" y1="23" x2="16" y2="23"/>
+                </svg>
+              </button>
+              <span class="berta-mic-hint" id="bertaMicHint">Ketuk mikrofon untuk mulai</span>
+
+              <div class="berta-type-row">
+                <input type="text" id="bertaTextInput" placeholder="Atau ketik pertanyaan ke Berta..." onkeydown="if(event.key==='Enter') sendTypedBertaMessage()" />
+                <button type="button" class="berta-send-btn" onclick="sendTypedBertaMessage()">Kirim</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PANEL 2: JADWAL (KALENDER TANGGAL & KULIAH) -->
+        <!-- ========================================== -->
+        <div id="panel-schedule" class="panel-section">
+          <div class="sub-switch-2">
+            <button type="button" class="sub-tab-btn active" id="subtab-calendar" onclick="switchScheduleSubTab('calendar')">Penanggalan Tanggal</button>
+            <button type="button" class="sub-tab-btn" id="subtab-kuliah" onclick="switchScheduleSubTab('kuliah')">Jadwal Kuliah</button>
+          </div>
+
+          <!-- SUB-PANEL 2A: KALENDER 1 - 30/31 + LIVE SYNC GOOGLE CALENDAR -->
+          <div id="subpanel-calendar" class="card">
+            <div class="cal-header-row">
+              <button type="button" class="btn-ghost" onclick="changeCalMonth(-1)">‹</button>
+              <strong id="calMonthTitle">Desember 2026</strong>
+              <button type="button" class="btn-ghost" onclick="changeCalMonth(1)">›</button>
+            </div>
+
+            <div class="cal-dow-grid">
+              <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+            </div>
+            <div class="cal-days-grid" id="calDaysGrid"></div>
+
+            <div class="card-title" style="margin-top:4px; margin-bottom:6px;">
+              <span id="selectedDateDetailTitle">Detail Tanggal</span>
+              <button type="button" class="btn-ghost" id="btnSyncGcal" onclick="syncGoogleCalendarLive(true)">↻ Sync GCal</button>
+            </div>
+            <div class="sync-meta-line" id="gcalSyncInfo">Google Calendar: Menunggu sinkronisasi...</div>
+
+            <div class="item-list" id="selectedDateAgendaList"></div>
+          </div>
+
+          <!-- SUB-PANEL 2B: JADWAL KULIAH PATEN -->
+          <div id="subpanel-kuliah" class="card" style="display:none;">
+            <div class="card-title">
+              <span>Jadwal Kuliah</span>
+              <button type="button" class="btn-ghost" onclick="toggleBox('addKuliahBox')">+ Tambah</button>
+            </div>
+
+            <div class="collapsible-box" id="addKuliahBox">
+              <div class="input-row">
+                <div class="field">
+                  <label>Hari</label>
+                  <select id="kuliahDay">
+                    <option value="1">Senin</option>
+                    <option value="2">Selasa</option>
+                    <option value="3">Rabu</option>
+                    <option value="4">Kamis</option>
+                    <option value="5">Jumat</option>
+                    <option value="6">Sabtu</option>
+                    <option value="0">Minggu</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Jam</label>
+                  <input type="text" id="kuliahTime" placeholder="08.00 - 09.40" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Mata Kuliah</label>
+                <input type="text" id="kuliahTitle" placeholder="Contoh: Bahasa Indonesia" />
+              </div>
+              <div class="field">
+                <label>Tempat / Ruang Kelas</label>
+                <input type="text" id="kuliahRoom" placeholder="Contoh: Gedung A R.201" />
+              </div>
+              <button type="button" class="btn-primary" onclick="addKuliahItem()">Simpan Jadwal Kuliah</button>
+            </div>
+
+            <div class="day-tabs" id="dayTabsRow">
+              <button type="button" class="day-tab" data-day="1" onclick="selectKuliahDay(1)">Sen</button>
+              <button type="button" class="day-tab" data-day="2" onclick="selectKuliahDay(2)">Sel</button>
+              <button type="button" class="day-tab" data-day="3" onclick="selectKuliahDay(3)">Rab</button>
+              <button type="button" class="day-tab" data-day="4" onclick="selectKuliahDay(4)">Kam</button>
+              <button type="button" class="day-tab" data-day="5" onclick="selectKuliahDay(5)">Jum</button>
+              <button type="button" class="day-tab" data-day="6" onclick="selectKuliahDay(6)">Sab</button>
+              <button type="button" class="day-tab" data-day="0" onclick="selectKuliahDay(0)">Min</button>
+            </div>
+
+            <div class="item-list" id="kuliahDayList"></div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PANEL 3: TO-DO LIST + INDIKATOR X/Y        -->
+        <!-- ========================================== -->
+        <div id="panel-tasks" class="panel-section">
+          <div class="card">
+            <div class="card-title">
+              <span>To-Do List</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="task-counter-badge" id="taskProgressCounter">0/0</span>
+                <button type="button" class="btn-ghost" onclick="toggleBox('addTodoBox')">+ Tugas</button>
+              </div>
+            </div>
+
+            <div class="collapsible-box" id="addTodoBox">
+              <div class="field">
+                <label>Tugas</label>
+                <input type="text" id="todoTitle" placeholder="Contoh: Tugas Bahasa Indonesia" />
+              </div>
+              <div class="input-row">
+                <div class="field">
+                  <label>Jenis</label>
+                  <select id="todoCategory">
+                    <option value="kuliah">Kuliah</option>
+                    <option value="organisasi">Organisasi</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Deadline</label>
+                  <input type="date" id="todoDate" />
+                </div>
+              </div>
+              <button type="button" class="btn-primary" onclick="addTodoItem()">Simpan Tugas</button>
+            </div>
+
+            <div class="item-list" id="todoListContainer"></div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PANEL 4: FOKUS (POMODORO & KERJAIN TUGAS)  -->
+        <!-- ========================================== -->
+        <div id="panel-focus" class="panel-section">
+          <div class="timer-box">
+            <div class="timer-mode-tabs-2">
+              <button type="button" class="t-mode-btn active" id="mode-pomodoro" onclick="onClickPomodoroMode()">Pomodoro</button>
+              <button type="button" class="t-mode-btn" id="mode-task" onclick="setFocusMode('task')">Kerjain Tugas</button>
+            </div>
+
+            <div id="taskSelectWrap" style="display:none; margin-bottom:10px; text-align:left;">
+              <select id="focusTaskSelect" style="background:rgba(15, 23, 42, 0.85); color:#ffffff; border-color:rgba(255, 255, 255, 0.25);">
+                <option value="Kerjain Tugas Kuliah">Kerjain Tugas Kuliah</option>
+                <option value="Kerjain Tugas Organisasi">Kerjain Tugas Organisasi</option>
+              </select>
+            </div>
+
+            <div class="hms-readout">
+              <div class="hms-unit">
+                <span class="hms-num" id="hmsHour">00</span>
+                <span class="hms-lbl">Jam</span>
+              </div>
+              <span class="hms-sep">:</span>
+              <div class="hms-unit">
+                <span class="hms-num" id="hmsMinute">25</span>
+                <span class="hms-lbl">Menit</span>
+              </div>
+              <span class="hms-sep">:</span>
+              <div class="hms-unit">
+                <span class="hms-num" id="hmsSecond">00</span>
+                <span class="hms-lbl">Detik</span>
+              </div>
+            </div>
+
+            <div class="timer-sub" id="timerSubLabel">Pomodoro • 25m Fokus, 5m Istirahat • Loop 1/4</div>
+
+            <div class="timer-controls">
+              <button type="button" class="btn-timer-start" id="btnStartPause" onclick="toggleTimer()">Mulai</button>
+              <button type="button" class="btn-timer-finish" onclick="finishTimerSession()">Selesai &amp; Catat</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Histori Belajar &amp; Tugas (Sen - Min)</span>
+              <span id="weekTotalBadge" style="font-size:0.72rem; color:var(--primary); font-weight:800;">0 mnt</span>
+            </div>
+
+            <div class="week-bars" id="weeklyHistoryBars"></div>
+
+            <div class="item-list" id="focusLogList"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-up Pengaturan Pomodoro (Zoom Out) -->
+  <div class="zoomout-backdrop" id="pomodoroModalBackdrop" onclick="closePomodoroModal(event)">
+    <div class="zoomout-modal" onclick="event.stopPropagation()">
+      <div class="zoomout-title">Atur Sesi Pomodoro</div>
+      <div class="input-row">
+        <div class="field">
+          <label>Durasi Fokus (Menit)</label>
+          <input type="number" id="pomoFocusMinInput" min="1" max="180" value="25" />
+        </div>
+        <div class="field">
+          <label>Istirahat (Menit)</label>
+          <input type="number" id="pomoBreakMinInput" min="1" max="60" value="5" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Berapa Kali Loop / Berulang?</label>
+        <input type="number" id="pomoLoopInput" min="1" max="12" value="4" />
+      </div>
+      <div class="zoomout-actions">
+        <button type="button" class="btn-cancel-modal" onclick="closePomodoroModal()">Batal</button>
+        <button type="button" class="btn-primary" onclick="applyPomodoroConfig()">Terapkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigasi Bawah 4 Menu (Area Sentuh Diperluas) -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <div class="nav-indicator" id="navIndicator"></div>
+      <button type="button" class="nav-btn active" id="nav-home" onclick="goToPageIndex(0)">
+        <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        <span>Berta</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-schedule" onclick="goToPageIndex(1)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Jadwal</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-tasks" onclick="goToPageIndex(2)">
+        <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Tugas</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-focus" onclick="goToPageIndex(3)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Fokus</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast">Tersimpan</div>
+
+  <script>
+    /* ============================================================
+       ENDPOINT LIVE GOOGLE APPS SCRIPT (GOOGLE CALENDAR)
+       ============================================================ */
+    const GCAL_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzwNoBeeSU6XKn40Y4j09Rad7VDgZtRYZhoxrk0SHNWW8llSXeJfzVBzwXPapYjwtvaSA/exec";
+
+    /* FILE AUDIO SAPAAN PEMBUKA BERTA */
+    const CUSTOM_BERTA_AUDIO = {
+      greeting: "./sapaan-berta.mp3"
+    };
+
+    const STORAGE_KEY = 'jejak_waktu_nisa_v15';
+    const PANEL_NAMES = ['home', 'schedule', 'tasks', 'focus'];
+    const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const DAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+    let currentPageIndex = 0;
+    let selectedKuliahDay = new Date().getDay();
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let selectedDateIso = getLocalDateISO(new Date());
+
+    let state = {
+      kuliahSchedules: [],
+      calendarEvents: [],
+      lastSyncText: '',
+      todos: [],
+      logs: []
+    };
+
+    function getLocalDateISO(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY)
+        || localStorage.getItem('jejak_waktu_nisa_v14')
+        || localStorage.getItem('jejak_waktu_nisa_v13')
+        || localStorage.getItem('jejak_waktu_nisa_v12')
+        || localStorage.getItem('jejak_waktu_nisa_v11')
+        || localStorage.getItem('jejak_waktu_nisa_v10')
+        || localStorage.getItem('jejak_waktu_nisa_v9')
+        || localStorage.getItem('jejak_waktu_nisa_v8');
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            kuliahSchedules: parsed.kuliahSchedules || [],
+            calendarEvents: parsed.calendarEvents || [],
+            lastSyncText: parsed.lastSyncText || '',
+            todos: parsed.todos || [],
+            logs: parsed.logs || []
+          };
+        } catch (e) {}
+      }
+
+      document.getElementById('todoDate').value = selectedDateIso;
+      document.getElementById('todayDateLabel').textContent = new Date().toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      if (state.lastSyncText) {
+        document.getElementById('gcalSyncInfo').textContent = state.lastSyncText;
+      }
+
+      setFocusMode('pomodoro');
+      renderAll();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function toggleBox(id) {
+      document.getElementById(id).classList.toggle('open');
+    }
+
+    /* ==========================================
+       SINKRONISASI LIVE GOOGLE CALENDAR
+       ========================================== */
+    async function syncGoogleCalendarLive(manualTrigger = false) {
+      if (!GCAL_SCRIPT_URL) return;
+      const btn = document.getElementById('btnSyncGcal');
+      const infoEl = document.getElementById('gcalSyncInfo');
+
+      if (!navigator.onLine) {
+        infoEl.textContent = state.lastSyncText
+          ? `${state.lastSyncText} (Offline)`
+          : 'Offline • Menampilkan cache lokal';
+        if (manualTrigger) showToast('Sedang offline, memakai data tersimpan');
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Menyinkronkan...';
+      }
+      infoEl.textContent = 'Mengambil jadwal terbaru dari Google Calendar...';
+
+      try {
+        const res = await fetch(GCAL_SCRIPT_URL, { cache: 'no-store' });
+        const data = await res.json();
+
+        if (data && data.status === 'ok' && Array.isArray(data.events)) {
+          state.calendarEvents = data.events.map((ev, idx) => ({
+            id: ev.id || (Date.now() + idx),
+            date: ev.date,
+            title: ev.title || 'Agenda',
+            time: ev.time || 'Seharian',
+            room: ev.room || '',
+            calendarName: ev.calendarName || ''
+          }));
+
+          const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          state.lastSyncText = `Tersinkron live pukul ${nowStr} (${state.calendarEvents.length} agenda)`;
+          infoEl.textContent = state.lastSyncText;
+
+          saveState();
+          renderCalendarPanel();
+          if (manualTrigger) showToast(`Sinkron berhasil (${state.calendarEvents.length} agenda)`);
+        } else {
+          throw new Error('Format respons tidak sesuai');
+        }
+      } catch (err) {
+        infoEl.textContent = state.lastSyncText
+          ? `${state.lastSyncText} (Gagal muat ulang)`
+          : 'Gagal terhubung ke Google Calendar';
+        if (manualTrigger) showToast('Gagal sinkron Google Calendar');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '↻ Sync GCal';
+        }
+      }
+    }
+
+    /* ==========================================
+       NAVIGASI & SWIPE HORIZONTAL 4 PANEL
+       ========================================== */
+    function goToPageIndex(index, scrollTop = true) {
+      const clamped = Math.max(0, Math.min(PANEL_NAMES.length - 1, index));
+      currentPageIndex = clamped;
+
+      const track = document.getElementById('swipeTrack');
+      track.classList.remove('dragging');
+      track.style.transform = `translate3d(-${clamped * 25}%, 0, 0)`;
+
+      const indicator = document.getElementById('navIndicator');
+      indicator.style.transform = `translate3d(${clamped * 100}%, 0, 0)`;
+
+      PANEL_NAMES.forEach((name, idx) => {
+        document.getElementById('nav-' + name).classList.toggle('active', idx === clamped);
+        document.getElementById('dot-' + idx).classList.toggle('active', idx === clamped);
+      });
+
+      if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function initHorizontalSwipe() {
+      const viewport = document.getElementById('swipeViewport');
+      const track = document.getElementById('swipeTrack');
+
+      let startX = 0, startY = 0, currentX = 0;
+      let isDragging = false, isHorizontalLock = null, startTime = 0;
+
+      viewport.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        const tag = e.target.tagName;
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        currentX = startX;
+        isDragging = true;
+        isHorizontalLock = null;
+        startTime = Date.now();
+      }, { passive: true });
+
+      viewport.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        const x = e.touches[0].clientX;
+        const y = e.touches[0].clientY;
+        const dx = x - startX;
+        const dy = y - startY;
+
+        if (isHorizontalLock === null && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
+          isHorizontalLock = Math.abs(dx) > Math.abs(dy) * 1.1;
+          if (isHorizontalLock) track.classList.add('dragging');
+        }
+
+        if (isHorizontalLock) {
+          e.preventDefault();
+          currentX = x;
+          const w = viewport.offsetWidth || window.innerWidth;
+          let adjDx = dx;
+          if ((currentPageIndex === 0 && dx > 0) || (currentPageIndex === PANEL_NAMES.length - 1 && dx < 0)) {
+            adjDx = dx * 0.25;
+          }
+          const basePct = -currentPageIndex * 25;
+          const dragPct = (adjDx / w) * 25;
+          track.style.transform = `translate3d(${basePct + dragPct}%, 0, 0)`;
+        }
+      }, { passive: false });
+
+      function endDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+        track.classList.remove('dragging');
+        if (!isHorizontalLock) return;
+
+        const dx = currentX - startX;
+        const elapsed = Math.max(1, Date.now() - startTime);
+        const velocity = Math.abs(dx) / elapsed;
+        const w = viewport.offsetWidth || window.innerWidth;
+        const isSwipe = Math.abs(dx) > w * 0.16 || (velocity > 0.28 && Math.abs(dx) > 38);
+
+        if (isSwipe && dx < 0 && currentPageIndex < PANEL_NAMES.length - 1) {
+          goToPageIndex(currentPageIndex + 1, true);
+        } else if (isSwipe && dx > 0 && currentPageIndex > 0) {
+          goToPageIndex(currentPageIndex - 1, true);
+        } else {
+          goToPageIndex(currentPageIndex, false);
+        }
+      }
+
+      viewport.addEventListener('touchend', endDrag, { passive: true });
+      viewport.addEventListener('touchcancel', endDrag, { passive: true });
+    }
+
+    /* ==========================================
+       BERTA: SAPAAN MP3 PEMBUKA + BALASAN TEKS
+       ========================================== */
+    let bertaActive = false;
+    let bertaPhase = 'idle'; // 'idle' | 'greeting' | 'listening'
+    let recognition = null;
+    let customAudioPlayer = null;
+    let interimBubbleEl = null;
+
+    function scrollChatToBottom() {
+      const feed = document.getElementById('bertaChatFeed');
+      if (feed) feed.scrollTop = feed.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return (str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function appendChatBubble(sender, text) {
+      removeInterimBubble();
+      const feed = document.getElementById('bertaChatFeed');
+      const div = document.createElement('div');
+      div.className = `chat-bubble ${sender === 'user' ? 'user' : 'berta'}`;
+      const label = sender === 'user' ? 'Nisa' : 'Berta';
+      div.innerHTML = `<span class="chat-sender-tag">${label}</span>${escapeHtml(text)}`;
+      feed.appendChild(div);
+      scrollChatToBottom();
+    }
+
+    function updateInterimBubble(text) {
+      const feed = document.getElementById('bertaChatFeed');
+      if (!interimBubbleEl) {
+        interimBubbleEl = document.createElement('div');
+        interimBubbleEl.className = 'chat-bubble interim';
+        feed.appendChild(interimBubbleEl);
+      }
+      interimBubbleEl.innerHTML = `<span class="chat-sender-tag">Nisa (mendengarkan...)</span>${escapeHtml(text)}`;
+      scrollChatToBottom();
+    }
+
+    function removeInterimBubble() {
+      if (interimBubbleEl && interimBubbleEl.parentNode) {
+        interimBubbleEl.parentNode.removeChild(interimBubbleEl);
+      }
+      interimBubbleEl = null;
+    }
+
+    function resetBertaChat() {
+      const feed = document.getElementById('bertaChatFeed');
+      feed.innerHTML = `
+        <div class="chat-bubble berta">
+          <span class="chat-sender-tag">Berta</span>
+          Room chat dibersihkan. Ketuk mikrofon atau ketik pertanyaanmu di bawah ya!
+        </div>
+      `;
+    }
+
+    function setBertaUI(phase, hintText) {
+      bertaPhase = phase;
+      const btn = document.getElementById('bertaOrbBtn');
+      const hint = document.getElementById('bertaMicHint');
+      const hdr = document.getElementById('bertaHeaderStatus');
+
+      btn.classList.remove('speaking', 'listening');
+      if (phase === 'greeting') {
+        btn.classList.add('speaking');
+        hint.textContent = hintText || 'Berta menyapa...';
+        hdr.textContent = 'Berta Menyapa...';
+      } else if (phase === 'listening') {
+        btn.classList.add('listening');
+        hint.textContent = hintText || 'Silakan bicara sekarang...';
+        hdr.textContent = 'Mendengarkan Suaramu...';
+      } else {
+        hint.textContent = hintText || 'Ketuk mikrofon untuk mulai';
+        hdr.textContent = 'Room Chat Asisten Pribadi';
+      }
+    }
+
+    function handleUserQuestionText(questionText) {
+      const cleanQ = (questionText || '').trim();
+      if (!cleanQ) return;
+      appendChatBubble('user', cleanQ);
+      const reply = buildBertaReplyText(cleanQ);
+      setTimeout(() => {
+        appendChatBubble('berta', reply);
+      }, 160);
+    }
+
+    function sendTypedBertaMessage() {
+      const inp = document.getElementById('bertaTextInput');
+      const text = (inp.value || '').trim();
+      if (!text) return;
+      inp.value = '';
+      handleUserQuestionText(text);
+    }
+
+    function startSingleSentenceListen() {
+      if (!bertaActive) return;
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        bertaActive = false;
+        setBertaUI('idle', 'Browser tidak mendukung input suara');
+        appendChatBubble('berta', 'Browser HP ini belum mendukung input suara langsung. Gunakan kolom ketik di bawah ya!');
+        return;
+      }
+
+      if (recognition) {
+        try { recognition.abort(); } catch (e) {}
+        recognition = null;
+      }
+
+      let committed = false;
+      let latestHeardText = '';
+
+      const rec = new SpeechRec();
+      rec.lang = 'id-ID';
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+      recognition = rec;
+
+      rec.onstart = () => {
+        if (bertaActive) setBertaUI('listening', 'Mikrofon aktif! Silakan bicara...');
+      };
+
+      rec.onresult = (event) => {
+        if (!bertaActive) return;
+        let interimStr = '';
+        let finalStr = '';
+
+        for (let i = 0; i < event.results.length; i++) {
+          const r = event.results[i];
+          if (r.isFinal) {
+            finalStr += r[0].transcript;
+          } else {
+            interimStr += r[0].transcript;
+          }
+        }
+
+        const currentPhrase = (finalStr || interimStr).trim();
+        if (currentPhrase) {
+          latestHeardText = currentPhrase;
+          updateInterimBubble(currentPhrase);
+        }
+
+        if (finalStr.trim() && !committed) {
+          committed = true;
+          handleUserQuestionText(finalStr.trim());
+        }
+      };
+
+      rec.onerror = (err) => {
+        const code = err && err.error ? err.error : '';
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          committed = true;
+          bertaActive = false;
+          removeInterimBubble();
+          setBertaUI('idle', 'Izin mikrofon ditolak');
+          appendChatBubble('berta', 'Izin mikrofon ditolak browser. Aktifkan izin mikrofon di pengaturan situs atau gunakan kolom ketik di bawah.');
+        }
+      };
+
+      rec.onend = () => {
+        removeInterimBubble();
+        // Kunci perbaikan Android: jika sesi berakhir sebelum isFinal, pakai interim terakhir
+        if (!committed && latestHeardText.trim()) {
+          committed = true;
+          handleUserQuestionText(latestHeardText.trim());
+        }
+
+        if (bertaActive) {
+          setTimeout(() => {
+            if (bertaActive) startSingleSentenceListen();
+          }, 260);
+        } else {
+          setBertaUI('idle');
+        }
+      };
+
+      setBertaUI('listening', 'Silakan bicara sekarang...');
+      try {
+        rec.start();
+      } catch (e) {}
+    }
+
+    function toggleBertaSession() {
+      if (bertaActive) {
+        bertaActive = false;
+        removeInterimBubble();
+        setBertaUI('idle');
+        if (recognition) {
+          try { recognition.abort(); } catch (e) {}
+          recognition = null;
+        }
+        if (customAudioPlayer) {
+          try { customAudioPlayer.pause(); customAudioPlayer.currentTime = 0; } catch (e) {}
+        }
+        return;
+      }
+
+      bertaActive = true;
+      setBertaUI('greeting', 'Berta menyapa...');
+      appendChatBubble('berta', 'Hey Nisa, how are you? What can I do for you?');
+
+      const greetingUrl = (CUSTOM_BERTA_AUDIO.greeting || '').trim();
+      if (!greetingUrl) {
+        startSingleSentenceListen();
+        return;
+      }
+
+      try {
+        if (customAudioPlayer) {
+          customAudioPlayer.pause();
+          customAudioPlayer.currentTime = 0;
+        }
+        customAudioPlayer = new Audio(greetingUrl);
+        let movedToListen = false;
+        const afterGreetingAudio = () => {
+          if (movedToListen) return;
+          movedToListen = true;
+          // Jeda 350ms agar Android melepas saluran speaker sebelum menyalakan mikrofon
+          setTimeout(() => {
+            if (bertaActive) startSingleSentenceListen();
+          }, 350);
+        };
+
+        customAudioPlayer.onended = afterGreetingAudio;
+        customAudioPlayer.onerror = afterGreetingAudio;
+        customAudioPlayer.play().catch(afterGreetingAudio);
+
+        setTimeout(afterGreetingAudio, 4800);
+      } catch (e) {
+        startSingleSentenceListen();
+      }
+    }
+
+    function getAgendasForIsoDate(isoStr) {
+      const dt = new Date(`${isoStr}T00:00:00`);
+      const dayIdx = dt.getDay();
+
+      const kuliah = state.kuliahSchedules
+        .filter(k => Number(k.day) === dayIdx)
+        .map(k => ({
+          title: `${k.title} (Kuliah)`,
+          detail: `Jam ${k.time}${k.room ? ' • Ruang ' + k.room : ''}`,
+          kindClass: ''
+        }));
+
+      const gcal = state.calendarEvents
+        .filter(ev => ev.date === isoStr)
+        .map(ev => ({
+          title: ev.title,
+          detail: `Jam ${ev.time}${ev.room ? ' • ' + ev.room : ''}`,
+          kindClass: 'cal-type'
+        }));
+
+      const tugas = state.todos
+        .filter(t => t.deadline === isoStr)
+        .map(t => ({
+          title: `${t.done ? '✓ ' : ''}${t.title}`,
+          detail: `Deadline (${t.category === 'organisasi' ? 'Organisasi' : 'Kuliah'})`,
+          kindClass: t.category === 'organisasi' ? 'org-type' : ''
+        }));
+
+      return [...kuliah, ...gcal, ...tugas];
+    }
+
+    function formatNaturalDate(isoStr) {
+      if (!isoStr) return 'belum ditentukan tanggalnya di daftar tugas';
+      const d = new Date(`${isoStr}T00:00:00`);
+      return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+
+    function extractKeywords(questionText) {
+      const stopWords = [
+        'berta', 'hari', 'ini', 'besok', 'lusa', 'aku', 'ada', 'kegiatan', 'apa',
+        'sih', 'ya', 'itu', 'kira-kira', 'kira', 'tugasnya', 'tugas', 'dikumpulkan',
+        'kumpul', 'kapan', 'kelas', 'ada', 'di', 'ruangan', 'mana', 'ruang', 'jam',
+        'berapa', 'jadwal', 'kuliah', 'dong', 'nih', 'kak', 'yang', 'untuk', 'dan',
+        'manakah', 'kelasku', 'dimana', 'tuh'
+      ];
+      return (questionText || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w.length > 1 && !stopWords.includes(w));
+    }
+
+    function buildBertaReplyText(spokenText) {
+      const q = (spokenText || '').toLowerCase().trim();
+      if (!q) return 'Bisa diulangi pertanyaannya, Nisa?';
+
+      // ============================================================
+      // 1. PERCAKAPAN UMUM (TAMBAHKAN VARIASI CHAT BARU DI SINI)
+      // ============================================================
+      if (q.includes('siapa kamu') || q.includes('kamu siapa') || q.includes('kenalan')) {
+        return 'Aku Berta, asisten pribadi kamu di aplikasi Jejak Waktu yang siap bantu cek jadwal kuliah, agenda kalender, ruangan kelas, dan deadline tugasmu!';
+      }
+      if (q.includes('dengar suaraku') || q.includes('kedengaran') || q.includes('tes suara') || q.includes('halo berta') || q === 'halo' || q === 'hai') {
+        return 'Kedengaran jelas banget, Nisa! Mau tanya jadwal hari ini, ruangan kelas, atau daftar tugas?';
+      }
+      if (q.includes('apa kabar') || q.includes('gimana kabarnya')) {
+        return 'Aku selalu siap sedia bantu kamu, Nisa! Kamu sendiri gimana kuliah atau kegiatannya hari ini?';
+      }
+      if (q.includes('bisa apa') || q.includes('fitur') || q.includes('bantu apa')) {
+        return 'Kamu bisa tanya jadwal kegiatan hari ini atau besok, lokasi ruangan mata kuliah, sampai kapan deadline tugas-tugasmu dikumpulkan.';
+      }
+      if (q.includes('makasih') || q.includes('terima kasih') || q.includes('thanks')) {
+        return 'Sama-sama Nisa! Semangat terus ya kuliah dan tugasnya.';
+      }
+
+      const keywords = extractKeywords(q);
+
+      // 2. PERTANYAAN RUANGAN / LOKASI KELAS
+      if (q.includes('ruangan') || q.includes('ruang') || q.includes('tempat') || q.includes('lokasi') || q.includes('mana') || q.includes('kelasku')) {
+        const matchedKuliah = state.kuliahSchedules.filter(k =>
+          keywords.some(w => (k.title || '').toLowerCase().includes(w))
+        );
+        if (matchedKuliah.length > 0) {
+          return matchedKuliah.map(k => {
+            const hari = DAY_NAMES[Number(k.day)] || '';
+            return k.room
+              ? `Kelas ${k.title} (${hari}, jam ${k.time}) berada di ruang ${k.room}.`
+              : `Kelas ${k.title} (${hari}, jam ${k.time}) belum memiliki catatan ruangan di Jadwal Kuliah.`;
+          }).join(' ');
+        }
+
+        const matchedCal = state.calendarEvents.filter(ev =>
+          keywords.some(w => (ev.title || '').toLowerCase().includes(w))
+        );
+        if (matchedCal.length > 0) {
+          return matchedCal.map(ev =>
+            ev.room
+              ? `${ev.title} (${formatNaturalDate(ev.date)}) bertempat di ${ev.room}.`
+              : `${ev.title} (${formatNaturalDate(ev.date)}) belum memiliki catatan lokasi.`
+          ).join(' ');
+        }
+      }
+
+      // 3. PERTANYAAN DEADLINE TUGAS SPESIFIK
+      const matchedTodos = state.todos.filter(t =>
+        keywords.some(w => (t.title || '').toLowerCase().includes(w))
+      );
+      if (matchedTodos.length > 0) {
+        return matchedTodos.map(t => {
+          const status = t.done ? 'sudah selesai' : 'belum selesai';
+          return `Tugas "${t.title}" (${status}) dikumpulkan pada ${formatNaturalDate(t.deadline)}.`;
+        }).join(' ');
+      }
+
+      // 4. PERTANYAAN DAFTAR TUGAS SECARA UMUM
+      if (q.includes('tugas') || q.includes('to do') || q.includes('todo') || q.includes('deadline') || q.includes('kumpulin') || q.includes('dikumpul')) {
+        const pending = state.todos.filter(t => !t.done);
+        if (!state.todos.length) {
+          return 'Belum ada tugas yang tercatat di Jejak Waktu.';
+        }
+        if (!pending.length) {
+          return `Semua ${state.todos.length} tugas di Jejak Waktu sudah selesai dikerjakan!`;
+        }
+        const listStr = pending
+          .map(t => `${t.title} (deadline ${formatNaturalDate(t.deadline)})`)
+          .join(', ');
+        return `Ada ${pending.length} dari ${state.todos.length} tugas yang belum selesai: ${listStr}.`;
+      }
+
+      // 5. PERTANYAAN JADWAL BESOK
+      if (q.includes('besok')) {
+        const tm = new Date();
+        tm.setDate(tm.getDate() + 1);
+        const items = getAgendasForIsoDate(getLocalDateISO(tm));
+        if (!items.length) {
+          return 'Besok belum ada kegiatan atau jadwal yang tercatat di Jejak Waktu.';
+        }
+        const desc = items.map(i => `${i.title} (${i.detail})`).join('; ');
+        return `Besok kamu ada: ${desc}.`;
+      }
+
+      // 6. PERTANYAAN JADWAL HARI INI (DEFAULT)
+      const todayItems = getAgendasForIsoDate(getLocalDateISO(new Date()));
+      if (!todayItems.length) {
+        return 'Hari ini belum ada kegiatan atau jadwal yang tercatat di Jejak Waktu.';
+      }
+      const desc = todayItems.map(i => `${i.title} (${i.detail})`).join('; ');
+      return `Hari ini kamu ada: ${desc}.`;
+    }
+
+    /* ==========================================
+       JADWAL: PENANGGALAN TANGGAL & JADWAL KULIAH
+       ========================================== */
+    function switchScheduleSubTab(tab) {
+      document.getElementById('subtab-calendar').classList.toggle('active', tab === 'calendar');
+      document.getElementById('subtab-kuliah').classList.toggle('active', tab === 'kuliah');
+      document.getElementById('subpanel-calendar').style.display = tab === 'calendar' ? 'block' : 'none';
+      document.getElementById('subpanel-kuliah').style.display = tab === 'kuliah' ? 'block' : 'none';
+    }
+
+    function changeCalMonth(delta) {
+      const d = new Date(calYear, calMonth + delta, 1);
+      calYear = d.getFullYear();
+      calMonth = d.getMonth();
+      renderCalendarPanel();
+    }
+
+    function renderCalendarPanel() {
+      const monthLabel = new Date(calYear, calMonth, 1).toLocaleDateString('id-ID', {
+        month: 'long',
+        year: 'numeric'
+      });
+      document.getElementById('calMonthTitle').textContent = monthLabel;
+
+      const firstDayObj = new Date(calYear, calMonth, 1);
+      const startOffset = (firstDayObj.getDay() + 6) % 7;
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayIso = getLocalDateISO(new Date());
+
+      const grid = document.getElementById('calDaysGrid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < startOffset; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'cal-day-cell empty';
+        grid.appendChild(emptyCell);
+      }
+
+      for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+        const mm = String(calMonth + 1).padStart(2, '0');
+        const dd = String(dayNum).padStart(2, '0');
+        const iso = `${calYear}-${mm}-${dd}`;
+        const hasEvent = getAgendasForIsoDate(iso).length > 0;
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'cal-day-cell'
+          + (iso === selectedDateIso ? ' selected' : '')
+          + (iso === todayIso ? ' today' : '');
+        cell.innerHTML = `<span>${dayNum}</span>${hasEvent ? '<span class="cal-dot"></span>' : ''}`;
+        cell.onclick = () => {
+          selectedDateIso = iso;
+          renderCalendarPanel();
+        };
+        grid.appendChild(cell);
+      }
+
+      const selDateObj = new Date(`${selectedDateIso}T00:00:00`);
+      document.getElementById('selectedDateDetailTitle').textContent =
+        selDateObj.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+      const items = getAgendasForIsoDate(selectedDateIso);
+      const listEl = document.getElementById('selectedDateAgendaList');
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty-box-note">Belum ada jadwal atau tugas di tanggal ini.</div>`;
+      } else {
+        listEl.innerHTML = items.map(it => `
+          <div class="agenda-item ${it.kindClass}">
+            <div class="agenda-main">
+              <strong>${it.title}</strong>
+              <span>${it.detail}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function selectKuliahDay(dayIdx) {
+      selectedKuliahDay = dayIdx;
+      renderKuliahPanel();
+    }
+
+    function addKuliahItem() {
+      const day = Number(document.getElementById('kuliahDay').value);
+      const time = document.getElementById('kuliahTime').value.trim() || '08.00 - 09.40';
+      const title = document.getElementById('kuliahTitle').value.trim();
+      const room = document.getElementById('kuliahRoom').value.trim();
+
+      if (!title) return showToast('Isi nama mata kuliah dulu');
+
+      state.kuliahSchedules.push({
+        id: Date.now(),
+        day,
+        title,
+        time,
+        room
+      });
+
+      document.getElementById('kuliahTitle').value = '';
+      document.getElementById('kuliahRoom').value = '';
+      document.getElementById('addKuliahBox').classList.remove('open');
+      selectedKuliahDay = day;
+      saveState();
+      renderAll();
+      showToast('Jadwal kuliah tersimpan');
+    }
+
+    function deleteKuliahItem(id) {
+      state.kuliahSchedules = state.kuliahSchedules.filter(k => k.id !== id);
+      saveState();
+      renderAll();
+      showToast('Jadwal kuliah dihapus');
+    }
+
+    function renderKuliahPanel() {
+      document.querySelectorAll('.day-tab').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.day) === selectedKuliahDay);
+      });
+
+      const listEl = document.getElementById('kuliahDayList');
+      const items = state.kuliahSchedules.filter(k => Number(k.day) === selectedKuliahDay);
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty-box-note">Belum ada jadwal kuliah pada hari ${DAY_NAMES[selectedKuliahDay]}.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(k => `
+        <div class="agenda-item">
+          <div class="agenda-main">
+            <strong>${k.title}</strong>
+            <span>Jam ${k.time}${k.room ? ' • Kelas: ' + k.room : ''}</span>
+          </div>
+          <button type="button" class="btn-del-mini" onclick="deleteKuliahItem(${k.id})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    /* ==========================================
+       PANEL 3: TO-DO LIST + INDIKATOR X/Y
+       ========================================== */
+    function addTodoItem() {
+      const title = document.getElementById('todoTitle').value.trim();
+      const category = document.getElementById('todoCategory').value;
+      const deadline = document.getElementById('todoDate').value;
+
+      if (!title) return showToast('Isi nama tugas dulu');
+
+      state.todos.unshift({
+        id: Date.now(),
+        title,
+        category,
+        deadline,
+        done: false
+      });
+
+      document.getElementById('todoTitle').value = '';
+      document.getElementById('addTodoBox').classList.remove('open');
+      saveState();
+      renderAll();
+      showToast('Tugas ditambahkan');
+    }
+
+    function toggleTodoCheck(id) {
+      const item = state.todos.find(t => t.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      saveState();
+      renderAll();
+    }
+
+    function deleteTodoItem(id) {
+      state.todos = state.todos.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+      showToast('Tugas dihapus');
+    }
+
+    function renderTodoPanel() {
+      const totalCount = state.todos.length;
+      const doneCount = state.todos.filter(t => t.done).length;
+      document.getElementById('taskProgressCounter').textContent = `${doneCount}/${totalCount}`;
+
+      const el = document.getElementById('todoListContainer');
+      if (!state.todos.length) {
+        el.innerHTML = `<div class="empty-box-note">Belum ada tugas di to-do list.</div>`;
+        return;
+      }
+
+      el.innerHTML = state.todos.map(t => `
+        <div class="agenda-item ${t.category === 'organisasi' ? 'org-type' : ''}" style="opacity:${t.done ? '0.68' : '1'};">
+          <div class="todo-left">
+            <input type="checkbox" class="todo-check" ${t.done ? 'checked' : ''} onchange="toggleTodoCheck(${t.id})" />
+            <div class="agenda-main">
+              <strong style="text-decoration:${t.done ? 'line-through' : 'none'};">${t.title}</strong>
+              <span>${t.deadline ? 'Deadline: ' + t.deadline : 'Tanpa deadline'}</span>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <span class="tag-pill ${t.category}">${t.category === 'organisasi' ? 'Organisasi' : 'Kuliah'}</span>
+            <button type="button" class="btn-del-mini" onclick="deleteTodoItem(${t.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ==========================================
+       PANEL 4: FOKUS (POMODORO POPUP + TUGAS)
+       ========================================== */
+    let focusMode = 'pomodoro';
+    let timerId = null;
+    let timerRunning = false;
+
+    let pomoConfig = {
+      focusMin: 25,
+      breakMin: 5,
+      loops: 4
+    };
+    let pomoPhase = 'focus';
+    let pomoCurrentLoop = 1;
+    let countdownSec = 25 * 60;
+    let stopwatchSec = 0;
+
+    function updateHmsDisplay(totalSec) {
+      const safeSec = Math.max(0, Math.floor(totalSec));
+      const h = Math.floor(safeSec / 3600);
+      const m = Math.floor((safeSec % 3600) / 60);
+      const s = safeSec % 60;
+      document.getElementById('hmsHour').textContent = String(h).padStart(2, '0');
+      document.getElementById('hmsMinute').textContent = String(m).padStart(2, '0');
+      document.getElementById('hmsSecond').textContent = String(s).padStart(2, '0');
+    }
+
+    function openPomodoroModal() {
+      document.getElementById('pomoFocusMinInput').value = pomoConfig.focusMin;
+      document.getElementById('pomoBreakMinInput').value = pomoConfig.breakMin;
+      document.getElementById('pomoLoopInput').value = pomoConfig.loops;
+      document.getElementById('pomodoroModalBackdrop').classList.add('open');
+    }
+
+    function closePomodoroModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('pomodoroModalBackdrop').classList.remove('open');
+    }
+
+    function applyPomodoroConfig() {
+      const fMin = Math.max(1, Math.min(180, Number(document.getElementById('pomoFocusMinInput').value) || 25));
+      const bMin = Math.max(1, Math.min(60, Number(document.getElementById('pomoBreakMinInput').value) || 5));
+      const loops = Math.max(1, Math.min(12, Number(document.getElementById('pomoLoopInput').value) || 4));
+
+      pomoConfig = { focusMin: fMin, breakMin: bMin, loops };
+      pomoPhase = 'focus';
+      pomoCurrentLoop = 1;
+      countdownSec = fMin * 60;
+
+      document.getElementById('pomodoroModalBackdrop').classList.remove('open');
+      setFocusMode('pomodoro');
+      showToast(`Pomodoro: ${fMin}m / ${bMin}m × ${loops} loop`);
+    }
+
+    function onClickPomodoroMode() {
+      setFocusMode('pomodoro');
+      openPomodoroModal();
+    }
+
+    function setFocusMode(mode) {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        timerRunning = false;
+      }
+
+      focusMode = mode;
+      stopwatchSec = 0;
+      document.getElementById('btnStartPause').textContent = 'Mulai';
+
+      document.getElementById('mode-pomodoro').classList.toggle('active', mode === 'pomodoro');
+      document.getElementById('mode-task').classList.toggle('active', mode === 'task');
+      document.getElementById('taskSelectWrap').style.display = mode === 'task' ? 'block' : 'none';
+
+      if (mode === 'pomodoro') {
+        pomoPhase = 'focus';
+        countdownSec = pomoConfig.focusMin * 60;
+        updateHmsDisplay(countdownSec);
+        document.getElementById('timerSubLabel').textContent =
+          `Pomodoro • ${pomoConfig.focusMin}m Fokus, ${pomoConfig.breakMin}m Istirahat • Loop ${pomoCurrentLoop}/${pomoConfig.loops}`;
+      } else {
+        updateHmsDisplay(0);
+        document.getElementById('timerSubLabel').textContent = 'Kerjain Tugas • Stopwatch Jam : Menit : Detik';
+      }
+    }
+
+    function toggleTimer() {
+      if (timerRunning) {
+        clearInterval(timerId);
+        timerId = null;
+        timerRunning = false;
+        document.getElementById('btnStartPause').textContent = 'Lanjut';
+        document.getElementById('timerSubLabel').textContent = 'Timer dijeda';
+        return;
+      }
+
+      timerRunning = true;
+      document.getElementById('btnStartPause').textContent = 'Jeda';
+      document.getElementById('timerSubLabel').textContent =
+        focusMode === 'pomodoro'
+          ? (pomoPhase === 'focus'
+              ? `Fokus berjalan • Loop ${pomoCurrentLoop}/${pomoConfig.loops}`
+              : `Istirahat berjalan • Loop ${pomoCurrentLoop}/${pomoConfig.loops}`)
+          : 'Kerjain tugas sedang berjalan...';
+
+      timerId = setInterval(() => {
+        if (focusMode === 'task') {
+          stopwatchSec++;
+          updateHmsDisplay(stopwatchSec);
+        } else {
+          countdownSec = Math.max(0, countdownSec - 1);
+          updateHmsDisplay(countdownSec);
+
+          if (countdownSec === 0) {
+            if (pomoPhase === 'focus') {
+              recordFocusMinutes(pomoConfig.focusMin, `Pomodoro Loop ${pomoCurrentLoop}/${pomoConfig.loops}`);
+              pomoPhase = 'break';
+              countdownSec = pomoConfig.breakMin * 60;
+              updateHmsDisplay(countdownSec);
+              document.getElementById('timerSubLabel').textContent =
+                `Waktu istirahat ${pomoConfig.breakMin} menit • Loop ${pomoCurrentLoop}/${pomoConfig.loops}`;
+              showToast(`Sesi fokus selesai, istirahat ${pomoConfig.breakMin} menit`);
+            } else {
+              if (pomoCurrentLoop < pomoConfig.loops) {
+                pomoCurrentLoop++;
+                pomoPhase = 'focus';
+                countdownSec = pomoConfig.focusMin * 60;
+                updateHmsDisplay(countdownSec);
+                document.getElementById('timerSubLabel').textContent =
+                  `Fokus berjalan • Loop ${pomoCurrentLoop}/${pomoConfig.loops}`;
+                showToast(`Lanjut loop ${pomoCurrentLoop}/${pomoConfig.loops}`);
+              } else {
+                clearInterval(timerId);
+                timerId = null;
+                timerRunning = false;
+                pomoCurrentLoop = 1;
+                pomoPhase = 'focus';
+                countdownSec = pomoConfig.focusMin * 60;
+                updateHmsDisplay(countdownSec);
+                document.getElementById('btnStartPause').textContent = 'Mulai';
+                document.getElementById('timerSubLabel').textContent =
+                  `Semua ${pomoConfig.loops} loop Pomodoro selesai!`;
+                showToast('Semua loop Pomodoro selesai!');
+              }
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    function recordFocusMinutes(mins, label) {
+      if (mins < 1) return;
+      state.logs.unshift({
+        id: Date.now() + Math.random(),
+        date: getLocalDateISO(new Date()),
+        label,
+        minutes: mins,
+        timeStr: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+      });
+      saveState();
+      renderFocusPanel();
+    }
+
+    function finishTimerSession() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        timerRunning = false;
+      }
+
+      if (focusMode === 'task') {
+        const mins = Math.max(1, Math.round(stopwatchSec / 60));
+        if (stopwatchSec < 10) {
+          setFocusMode('task');
+          showToast('Durasi terlalu singkat');
+          return;
+        }
+        const label = document.getElementById('focusTaskSelect').value;
+        recordFocusMinutes(mins, label);
+        setFocusMode('task');
+        showToast(`Tercatat ${mins} menit (${label})`);
+        return;
+      }
+
+      const elapsedSec = pomoPhase === 'focus'
+        ? Math.max(0, (pomoConfig.focusMin * 60) - countdownSec)
+        : 0;
+      const mins = Math.max(1, Math.round(elapsedSec / 60));
+      if (elapsedSec < 10) {
+        setFocusMode('pomodoro');
+        showToast('Durasi terlalu singkat');
+        return;
+      }
+
+      recordFocusMinutes(mins, `Pomodoro Loop ${pomoCurrentLoop}/${pomoConfig.loops}`);
+      setFocusMode('pomodoro');
+      showToast(`Tercatat ${mins} menit Pomodoro`);
+    }
+
+    function renderFocusPanel() {
+      const orderDays = [1, 2, 3, 4, 5, 6, 0];
+      const now = new Date();
+      const diffToMon = now.getDay() === 0 ? -6 : 1 - now.getDay();
+      const monDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+
+      const totals = orderDays.map((dIdx, idx) => {
+        const dt = new Date(monDate.getFullYear(), monDate.getMonth(), monDate.getDate() + idx);
+        const iso = getLocalDateISO(dt);
+        const mins = state.logs.filter(l => l.date === iso).reduce((s, l) => s + (l.minutes || 0), 0);
+        return { label: DAY_SHORT[dIdx], mins };
+      });
+
+      const maxM = Math.max(...totals.map(t => t.mins), 50);
+      const weekSum = totals.reduce((s, t) => s + t.mins, 0);
+      document.getElementById('weekTotalBadge').textContent = `${weekSum} mnt minggu ini`;
+
+      document.getElementById('weeklyHistoryBars').innerHTML = totals.map(t => {
+        const hPx = Math.max(6, Math.round((t.mins / maxM) * 92));
+        return `
+          <div class="w-col">
+            <div class="w-val">${t.mins > 0 ? t.mins + 'm' : ''}</div>
+            <div class="w-fill" style="height:${hPx}px;"></div>
+            <div class="w-lbl">${t.label}</div>
+          </div>
+        `;
+      }).join('');
+
+      const logEl = document.getElementById('focusLogList');
+      if (!state.logs.length) {
+        logEl.innerHTML = `<div class="empty-box-note">Belum ada histori sesi tercatat.</div>`;
+      } else {
+        logEl.innerHTML = state.logs.slice(0, 8).map(l => `
+          <div class="agenda-item">
+            <div class="agenda-main">
+              <strong>${l.label}</strong>
+              <span>${l.date} • ${l.timeStr}</span>
+            </div>
+            <span class="tag-pill kuliah">+${l.minutes} mnt</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderAll() {
+      renderCalendarPanel();
+      renderKuliahPanel();
+      renderTodoPanel();
+      renderFocusPanel();
+    }
+
+    function updateNetworkBadge() {
+      const badge = document.getElementById('connStatus');
+      const text = document.getElementById('connText');
+      if (navigator.onLine) {
+        badge.classList.remove('offline');
+        text.textContent = 'Online • Live GCal';
+      } else {
+        badge.classList.add('offline');
+        text.textContent = 'Mode Offline';
+      }
+    }
+
+    window.addEventListener('online', () => {
+      updateNetworkBadge();
+      syncGoogleCalendarLive(false);
+    });
+    window.addEventListener('offline', updateNetworkBadge);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          reg.update();
+        }).catch(() => {});
+      });
+    }
+
+    updateNetworkBadge();
+    initHorizontalSwipe();
+    loadState();
+    syncGoogleCalendarLive(false);
+  </script>
+</body>
+</html>
