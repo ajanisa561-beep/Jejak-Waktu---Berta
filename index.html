@@ -272,6 +272,14 @@
       border-bottom-right-radius: 4px;
     }
 
+    .chat-bubble.action-added {
+      align-self: flex-start;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1.5px solid #6ee7b7;
+      border-bottom-left-radius: 4px;
+    }
+
     .chat-bubble.thinking {
       align-self: flex-start;
       background: rgba(240, 249, 255, 0.95);
@@ -864,8 +872,9 @@
 
     .sound-test-row {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       margin-top: 10px;
     }
 
@@ -1136,7 +1145,7 @@
                 <div class="berta-avatar-dot">B</div>
                 <div>
                   <strong>Berta AI</strong>
-                  <span id="bertaHeaderStatus">Asisten Suara &amp; Jadwal</span>
+                  <span id="bertaHeaderStatus">Asisten Suara, Tugas &amp; Jadwal</span>
                 </div>
               </div>
               <div class="berta-header-actions">
@@ -1148,7 +1157,7 @@
             <div class="berta-chat-feed" id="bertaChatFeed">
               <div class="chat-bubble berta">
                 <span class="chat-sender-tag">Berta</span>
-                Ketuk tombol mikrofon untuk mulai bicara (ketuk lagi setelah selesai bicara), atau ketik pertanyaanmu di bawah ya!
+                Ketuk tombol mikrofon biru di bawah untuk mulai bicara (tombol langsung merah tanda merekam), atau ketik perintah seperti "Masukkan tugas Manpro deadline 7 Desember 2026".
               </div>
             </div>
 
@@ -1164,7 +1173,7 @@
               <span class="berta-mic-hint" id="bertaMicHint">Ketuk mikrofon untuk mulai bicara</span>
 
               <div class="berta-type-row">
-                <input type="text" id="bertaTextInput" placeholder="Atau ketik pertanyaan ke Berta..." onkeydown="if(event.key==='Enter') sendTypedBertaMessage()" />
+                <input type="text" id="bertaTextInput" placeholder="Atau ketik perintah / pertanyaan..." onkeydown="if(event.key==='Enter') sendTypedBertaMessage()" />
                 <button type="button" class="berta-send-btn" onclick="sendTypedBertaMessage()">Kirim</button>
               </div>
             </div>
@@ -1292,7 +1301,7 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- PANEL 4: FOKUS (POMODORO + 2 NADA DERING)  -->
+        <!-- PANEL 4: FOKUS (POMODORO + DERING 10 DETIK) -->
         <!-- ========================================== -->
         <div id="panel-focus" class="panel-section">
           <div class="timer-box">
@@ -1360,7 +1369,7 @@
     <div class="zoomout-modal" onclick="event.stopPropagation()">
       <div class="zoomout-title">Google AI Studio API Key</div>
       <div class="zoomout-desc">
-        Tempel API Key dari <strong>aistudio.google.com</strong> agar Berta dapat mendengar suaramu secara akurat dan membalas obrolan seperti asisten AI sungguhan. Kunci disimpan lokal hanya di perangkat ini.
+        Tempel API Key dari <strong>aistudio.google.com</strong> agar Berta dapat mendengar suaramu dan otomatis menambah tugas atau jadwal dari perintah suara/teks.
       </div>
       <div class="field">
         <label>Gemini API Key (AIza...)</label>
@@ -1398,7 +1407,7 @@
     </div>
   </div>
 
-  <!-- Navigasi Bawah 4 Menu (Area Sentuh Diperluas) -->
+  <!-- Navigasi Bawah 4 Menu -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <div class="nav-indicator" id="navIndicator"></div>
@@ -1429,13 +1438,9 @@
        ============================================================ */
     const GCAL_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzwNoBeeSU6XKn40Y4j09Rad7VDgZtRYZhoxrk0SHNWW8llSXeJfzVBzwXPapYjwtvaSA/exec";
 
-    /* FILE AUDIO SAPAAN PEMBUKA BERTA */
-    const CUSTOM_BERTA_AUDIO = {
-      greeting: "./sapaan-berta.mp3"
-    };
-
-    const STORAGE_KEY = 'jejak_waktu_nisa_v16';
+    const STORAGE_KEY = 'jejak_waktu_nisa_v19';
     const GEMINI_KEY_STORAGE = 'jejak_waktu_gemini_api_key';
+    const GEMINI_MODEL_NAME = 'gemini-3.5-flash-lite';
     const PANEL_NAMES = ['home', 'schedule', 'tasks', 'focus'];
     const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const DAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -1449,6 +1454,7 @@
     let state = {
       kuliahSchedules: [],
       calendarEvents: [],
+      manualEvents: [],
       lastSyncText: '',
       todos: [],
       logs: []
@@ -1463,6 +1469,7 @@
 
     function loadState() {
       const raw = localStorage.getItem(STORAGE_KEY)
+        || localStorage.getItem('jejak_waktu_nisa_v16')
         || localStorage.getItem('jejak_waktu_nisa_v15')
         || localStorage.getItem('jejak_waktu_nisa_v14')
         || localStorage.getItem('jejak_waktu_nisa_v13')
@@ -1477,6 +1484,7 @@
             ...parsed,
             kuliahSchedules: parsed.kuliahSchedules || [],
             calendarEvents: parsed.calendarEvents || [],
+            manualEvents: parsed.manualEvents || [],
             lastSyncText: parsed.lastSyncText || '',
             todos: parsed.todos || [],
             logs: parsed.logs || []
@@ -1509,14 +1517,14 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2400);
+      setTimeout(() => t.classList.remove('show'), 2500);
     }
 
     function toggleBox(id) {
       document.getElementById(id).classList.toggle('open');
     }
 
-   /* ==========================================
+    /* ==========================================
        WEB AUDIO: DERING 10 DETIK (ISTIRAHAT VS BELAJAR)
        ========================================== */
     let sharedAudioCtx = null;
@@ -1575,11 +1583,9 @@
       const stopBtn = document.getElementById('btnStopBell');
       if (stopBtn) stopBtn.style.display = 'inline-block';
 
-      // Bunyi pertama langsung dimainkan
       playSingleChimePattern(notes);
       if (navigator.vibrate) navigator.vibrate(vibratePattern);
 
-      // Ulangi pola nada secara berkala selama 10 detik penuh
       activeBellTimer = setInterval(() => {
         playSingleChimePattern(notes);
         if (navigator.vibrate) navigator.vibrate(vibratePattern);
@@ -1590,28 +1596,27 @@
       }, 10000);
     }
 
-    // Dering 1 (10 Detik): Waktu Fokus Habis -> Saatnya Istirahat (Nada turun lembut menenangkan)
     function playBreakBell() {
       const breakNotes = [
-        { freq: 783.99, delay: 0.00, duration: 0.36, type: 'sine', gainVal: 0.26 }, // G5
-        { freq: 659.25, delay: 0.24, duration: 0.38, type: 'sine', gainVal: 0.26 }, // E5
-        { freq: 523.25, delay: 0.48, duration: 0.55, type: 'sine', gainVal: 0.29 }  // C5
+        { freq: 783.99, delay: 0.00, duration: 0.36, type: 'sine', gainVal: 0.26 },
+        { freq: 659.25, delay: 0.24, duration: 0.38, type: 'sine', gainVal: 0.26 },
+        { freq: 523.25, delay: 0.48, duration: 0.55, type: 'sine', gainVal: 0.29 }
       ];
       startTenSecondBell(breakNotes, 1300, [220, 120, 220]);
     }
 
-    // Dering 2 (10 Detik): Waktu Istirahat Habis -> Saatnya Mulai Belajar Lagi (Nada naik cerah bersemangat)
     function playResumeFocusBell() {
       const resumeNotes = [
-        { freq: 523.25, delay: 0.00, duration: 0.20, type: 'triangle', gainVal: 0.27 }, // C5
-        { freq: 659.25, delay: 0.16, duration: 0.20, type: 'triangle', gainVal: 0.27 }, // E5
-        { freq: 783.99, delay: 0.32, duration: 0.22, type: 'triangle', gainVal: 0.27 }, // G5
-        { freq: 1046.50, delay: 0.48, duration: 0.45, type: 'triangle', gainVal: 0.31 } // C6
+        { freq: 523.25, delay: 0.00, duration: 0.20, type: 'triangle', gainVal: 0.27 },
+        { freq: 659.25, delay: 0.16, duration: 0.20, type: 'triangle', gainVal: 0.27 },
+        { freq: 783.99, delay: 0.32, duration: 0.22, type: 'triangle', gainVal: 0.27 },
+        { freq: 1046.50, delay: 0.48, duration: 0.45, type: 'triangle', gainVal: 0.31 }
       ];
       startTenSecondBell(resumeNotes, 1200, [150, 90, 150, 90, 300]);
     }
+
     /* ==========================================
-       GOOGLE AI STUDIO (GEMINI) API KEY & KONTEKS
+       GOOGLE AI STUDIO (GEMINI) + ACTION PARSER
        ========================================== */
     function getGeminiApiKey() {
       return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
@@ -1665,11 +1670,11 @@
           ).join('\n')
         : '- Belum ada data jadwal kuliah.';
 
-      const upcomingCal = state.calendarEvents
+      const allCalEvents = [...state.calendarEvents, ...state.manualEvents]
         .filter(ev => ev.date >= todayIso)
         .slice(0, 25);
-      const calStr = upcomingCal.length
-        ? upcomingCal.map(ev =>
+      const calStr = allCalEvents.length
+        ? allCalEvents.map(ev =>
             `- Tanggal ${ev.date}: ${ev.title}, Jam ${ev.time}, Lokasi: ${ev.room || '-'}`
           ).join('\n')
         : '- Belum ada agenda kalender mendatang.';
@@ -1681,7 +1686,7 @@
         : '- Belum ada tugas di to-do list.';
 
       return `Kamu adalah Berta, asisten AI pribadi milik Nisa di aplikasi "Jejak Waktu".
-Gunakan bahasa Indonesia yang ramah, hangat, ringkas, jelas, dan natural. Jawab dalam bentuk teks biasa tanpa markdown berlebihan.
+Gunakan bahasa Indonesia yang ramah, ringkas, jelas, dan natural.
 
 Informasi waktu saat ini:
 - Hari ini: ${todayDayName}, ${todayIso}
@@ -1690,11 +1695,82 @@ Informasi waktu saat ini:
 Data Jadwal Kuliah Tetap Nisa:
 ${kuliahStr}
 
-Data Agenda Kalender (Google Calendar):
+Data Agenda Kalender Nisa:
 ${calStr}
 
 Data To-Do List & Deadline Tugas Nisa:
-${todoStr}`;
+${todoStr}
+
+KEMAMPUAN TINDAKAN OTOMATIS:
+Jika Nisa meminta kamu memasukkan, menambahkan, atau mencatat TUGAS, JADWAL KULIAH, atau KEGIATAN/AGENDA tanggal tertentu, isi array "actions" di JSON balasanmu dengan format berikut:
+1. Tambah Tugas (To-Do List):
+   {"type": "add_todo", "title": "Nama Tugas", "category": "kuliah" atau "organisasi", "deadline": "YYYY-MM-DD" atau ""}
+2. Tambah Jadwal Kuliah Mingguan:
+   {"type": "add_kuliah", "day": 0-6 (0=Minggu, 1=Senin, 2=Selasa, 3=Rabu, 4=Kamis, 5=Jumat, 6=Sabtu), "title": "Nama Mata Kuliah", "time": "08.00 - 09.40", "room": "Ruang kelas atau kosong"}
+3. Tambah Kegiatan pada Tanggal Tertentu:
+   {"type": "add_event", "date": "YYYY-MM-DD", "title": "Nama Kegiatan", "time": "09.00" atau "Seharian", "room": "Lokasi atau kosong"}
+
+Jika Nisa hanya bertanya atau mengobrol biasa tanpa meminta menambah data, isi "actions": [].
+Wajib balas HANYA dalam format JSON valid:
+{"transcript": "ucapan/teks Nisa", "reply": "jawaban Berta", "actions": []}`;
+    }
+
+    function executeBertaActions(actions) {
+      if (!Array.isArray(actions) || !actions.length) return [];
+      const confirmations = [];
+
+      actions.forEach(act => {
+        if (!act || !act.type) return;
+
+        if (act.type === 'add_todo' && act.title) {
+          const cleanTitle = String(act.title).trim();
+          const cat = act.category === 'organisasi' ? 'organisasi' : 'kuliah';
+          const dl = /^\d{4}-\d{2}-\d{2}$/.test(act.deadline || '') ? act.deadline : '';
+          state.todos.unshift({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            title: cleanTitle,
+            category: cat,
+            deadline: dl,
+            done: false
+          });
+          confirmations.push(`✓ Tugas ditambahkan: "${cleanTitle}"${dl ? ' (Deadline: ' + dl + ')' : ''}`);
+        } else if (act.type === 'add_kuliah' && act.title) {
+          const dayNum = Number(act.day);
+          const validDay = dayNum >= 0 && dayNum <= 6 ? dayNum : 1;
+          const cleanTitle = String(act.title).trim();
+          const timeStr = (act.time || '08.00 - 09.40').trim();
+          const roomStr = (act.room || '').trim();
+          state.kuliahSchedules.push({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            day: validDay,
+            title: cleanTitle,
+            time: timeStr,
+            room: roomStr
+          });
+          selectedKuliahDay = validDay;
+          confirmations.push(`✓ Jadwal Kuliah ditambahkan: "${cleanTitle}" (${DAY_NAMES[validDay]}, ${timeStr})`);
+        } else if (act.type === 'add_event' && act.title) {
+          const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(act.date || '') ? act.date : getLocalDateISO(new Date());
+          const cleanTitle = String(act.title).trim();
+          const timeStr = (act.time || 'Seharian').trim();
+          const roomStr = (act.room || '').trim();
+          state.manualEvents.push({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            date: dateStr,
+            title: cleanTitle,
+            time: timeStr,
+            room: roomStr
+          });
+          selectedDateIso = dateStr;
+          confirmations.push(`✓ Kegiatan ditambahkan: "${cleanTitle}" (${dateStr}, ${timeStr})`);
+        }
+      });
+
+      if (confirmations.length) {
+        saveState();
+        renderAll();
+      }
+      return confirmations;
     }
 
     function blobToBase64(blob) {
@@ -1721,7 +1797,7 @@ ${todoStr}`;
       const rawMime = (audioBlob.type || 'audio/webm').split(';')[0];
       const systemContext = buildPersonalContextForGemini();
 
-     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       const payload = {
         systemInstruction: {
@@ -1738,14 +1814,14 @@ ${todoStr}`;
                 }
               },
               {
-                text: 'Dengarkan rekaman suara Nisa ini dengan seksama. Tuliskan transkrip persis apa yang diucapkan Nisa, lalu berikan jawaban Berta. Wajib balas HANYA dalam format JSON valid: {"transcript": "ucapan Nisa", "reply": "jawaban Berta"}'
+                text: 'Dengarkan rekaman suara Nisa ini. Tuliskan transkrip ucapan Nisa, jalankan perintah tambah tugas/jadwal jika diminta, dan berikan jawaban Berta dalam JSON sesuai instruksi.'
               }
             ]
           }
         ],
         generationConfig: {
           responseMimeType: 'application/json',
-          temperature: 0.4
+          temperature: 0.3
         }
       };
 
@@ -1766,7 +1842,8 @@ ${todoStr}`;
       const parsed = JSON.parse(rawText);
       return {
         transcript: (parsed.transcript || '').trim(),
-        reply: (parsed.reply || '').trim()
+        reply: (parsed.reply || '').trim(),
+        actions: Array.isArray(parsed.actions) ? parsed.actions : []
       };
     }
 
@@ -1775,7 +1852,7 @@ ${todoStr}`;
       if (!apiKey) return null;
 
       const systemContext = buildPersonalContextForGemini();
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       const payload = {
         systemInstruction: {
@@ -1788,7 +1865,8 @@ ${todoStr}`;
           }
         ],
         generationConfig: {
-          temperature: 0.5
+          responseMimeType: 'application/json',
+          temperature: 0.3
         }
       };
 
@@ -1800,20 +1878,27 @@ ${todoStr}`;
 
       if (!res.ok) return null;
       const data = await res.json();
-      return (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      try {
+        const parsed = JSON.parse(rawText);
+        return {
+          reply: (parsed.reply || '').trim(),
+          actions: Array.isArray(parsed.actions) ? parsed.actions : []
+        };
+      } catch (e) {
+        return { reply: rawText, actions: [] };
+      }
     }
 
     /* ==========================================
-       BERTA: REKAM SUARA INTERAKTIF (MEDIA RECORDER)
+       BERTA: REKAM SUARA LANGSUNG (ANDROID & DESKTOP)
        ========================================== */
     let isRecordingVoice = false;
     let isProcessingVoice = false;
     let mediaRecorder = null;
     let audioChunks = [];
     let activeMicStream = null;
-    let customAudioPlayer = null;
     let thinkingBubbleEl = null;
-    let hasGreetedThisSession = false;
 
     function scrollChatToBottom() {
       const feed = document.getElementById('bertaChatFeed');
@@ -1827,12 +1912,12 @@ ${todoStr}`;
         .replace(/>/g, '&gt;');
     }
 
-    function appendChatBubble(sender, text) {
+    function appendChatBubble(sender, text, extraClass = '') {
       removeThinkingBubble();
       const feed = document.getElementById('bertaChatFeed');
       const div = document.createElement('div');
-      div.className = `chat-bubble ${sender === 'user' ? 'user' : 'berta'}`;
-      const label = sender === 'user' ? 'Nisa' : 'Berta';
+      div.className = `chat-bubble ${sender === 'user' ? 'user' : 'berta'} ${extraClass}`.trim();
+      const label = sender === 'user' ? 'Nisa' : (extraClass === 'action-added' ? 'Tersimpan ke Jejak Waktu' : 'Berta');
       div.innerHTML = `<span class="chat-sender-tag">${label}</span>${escapeHtml(text)}`;
       feed.appendChild(div);
       scrollChatToBottom();
@@ -1857,12 +1942,11 @@ ${todoStr}`;
     }
 
     function resetBertaChat() {
-      hasGreetedThisSession = false;
       const feed = document.getElementById('bertaChatFeed');
       feed.innerHTML = `
         <div class="chat-bubble berta">
           <span class="chat-sender-tag">Berta</span>
-          Room chat dibersihkan. Ketuk mikrofon untuk mulai bicara atau ketik pertanyaanmu di bawah ya!
+          Room chat dibersihkan. Ketuk mikrofon untuk mulai bicara atau ketik perintahmu di bawah ya!
         </div>
       `;
     }
@@ -1877,7 +1961,7 @@ ${todoStr}`;
 
       if (mode === 'recording') {
         btn.classList.add('recording');
-        hint.textContent = hintText || 'Sedang merekam... Ketuk lagi untuk kirim';
+        hint.textContent = hintText || 'Sedang merekam... Ketuk tombol merah jika selesai';
         hdr.textContent = 'Merekam Suara Nisa...';
         icon.innerHTML = `<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>`;
       } else if (mode === 'processing') {
@@ -1887,7 +1971,7 @@ ${todoStr}`;
         icon.innerHTML = `<circle cx="12" cy="12" r="9" stroke-dasharray="18 10"/>`;
       } else {
         hint.textContent = hintText || 'Ketuk mikrofon untuk mulai bicara';
-        hdr.textContent = 'Asisten Suara & Jadwal';
+        hdr.textContent = 'Asisten Suara, Tugas & Jadwal';
         icon.innerHTML = `
           <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
           <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
@@ -1897,7 +1981,35 @@ ${todoStr}`;
       }
     }
 
-    async function beginActualMicRecording() {
+    async function toggleBertaVoiceRecord() {
+      if (isProcessingVoice) return;
+
+      // 1. Jika sedang merekam -> STOP & kirim ke Gemini
+      if (isRecordingVoice && mediaRecorder) {
+        isRecordingVoice = false;
+        setMicButtonVisual('processing', 'Menyelesaikan rekaman...');
+        try {
+          mediaRecorder.stop();
+        } catch (e) {
+          isProcessingVoice = false;
+          setMicButtonVisual('idle');
+        }
+        return;
+      }
+
+      // 2. Cek API Key
+      if (!getGeminiApiKey()) {
+        openGeminiKeyModal();
+        showToast('Isi Gemini API Key dulu ya');
+        return;
+      }
+
+      // 3. Langsung minta akses mikrofon pada ketukan jari pertama (wajib agar Android tidak memblokir!)
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        appendChatBubble('berta', 'Browser ini tidak mendukung perekaman mikrofon. Pastikan dibuka lewat Google Chrome dengan alamat HTTPS.');
+        return;
+      }
+
       try {
         activeMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunks = [];
@@ -1931,7 +2043,7 @@ ${todoStr}`;
           const audioBlob = new Blob(audioChunks, { type: blobType });
           audioChunks = [];
 
-          if (audioBlob.size < 800) {
+          if (audioBlob.size < 600) {
             isProcessingVoice = false;
             setMicButtonVisual('idle', 'Rekaman terlalu singkat, coba ulangi');
             return;
@@ -1939,24 +2051,26 @@ ${todoStr}`;
 
           isProcessingVoice = true;
           setMicButtonVisual('processing', 'Mengirim suara ke Berta AI...');
-          showThinkingBubble('Berta sedang mendengarkan & memproses suaramu...');
+          showThinkingBubble('Berta sedang mendengarkan & memproses perintahmu...');
 
           try {
             const result = await callGeminiWithAudio(audioBlob);
             removeThinkingBubble();
 
-            if (result.transcript) {
-              appendChatBubble('user', result.transcript);
-            } else {
-              appendChatBubble('user', '(Pesan suara terkirim)');
-            }
+            appendChatBubble('user', result.transcript || '(Pesan suara terkirim)');
 
-            const finalReply = result.reply || 'Maaf Nisa, suaranya kurang terdengar jelas. Bisa diulangi sebentar?';
+            const actionNotes = executeBertaActions(result.actions);
+            const finalReply = result.reply || 'Siap Nisa, sudah aku catat!';
             appendChatBubble('berta', finalReply);
+
+            if (actionNotes.length) {
+              appendChatBubble('berta', actionNotes.join('\n'), 'action-added');
+              showToast('Berhasil ditambahkan ke Jejak Waktu!');
+            }
           } catch (err) {
             removeThinkingBubble();
             if (err && err.message === 'NO_API_KEY') {
-              appendChatBubble('berta', 'Masukkan Gemini API Key dari Google AI Studio terlebih dahulu di tombol 🔑 API Key pojok kanan atas ya!');
+              appendChatBubble('berta', 'Masukkan Gemini API Key terlebih dahulu di tombol 🔑 API Key pojok kanan atas ya!');
             } else {
               appendChatBubble('berta', `Gagal memproses suara (${err.message || 'cek koneksi / API Key'}).`);
             }
@@ -1968,66 +2082,13 @@ ${todoStr}`;
 
         mediaRecorder.start();
         isRecordingVoice = true;
+        if (navigator.vibrate) navigator.vibrate(60);
         setMicButtonVisual('recording', 'Silakan bicara... Ketuk tombol merah jika selesai');
       } catch (err) {
         isRecordingVoice = false;
-        setMicButtonVisual('idle', 'Izin mikrofon ditolak browser');
-        appendChatBubble('berta', 'Akses mikrofon ditolak oleh browser. Pastikan izin mikrofon diaktifkan di pengaturan situs ya.');
+        setMicButtonVisual('idle', 'Izin mikrofon belum aktif');
+        appendChatBubble('berta', `Mikrofon gagal dibuka (${err.name || 'izin ditolak'}). Ketuk ikon gembok/setelan di sebelah alamat web Chrome lalu aktifkan izin Mikrofon ya.`);
       }
-    }
-
-    function toggleBertaVoiceRecord() {
-      if (isProcessingVoice) return;
-
-      // Jika sedang merekam -> STOP & kirim ke Gemini
-      if (isRecordingVoice && mediaRecorder) {
-        isRecordingVoice = false;
-        setMicButtonVisual('processing', 'Menyelesaikan rekaman...');
-        try {
-          mediaRecorder.stop();
-        } catch (e) {
-          isProcessingVoice = false;
-          setMicButtonVisual('idle');
-        }
-        return;
-      }
-
-      // Cek API Key sebelum merekam
-      if (!getGeminiApiKey()) {
-        openGeminiKeyModal();
-        showToast('Isi Gemini API Key dulu ya');
-        return;
-      }
-
-      // Sapaan pembuka sekali di awal sesi percakapan
-      if (!hasGreetedThisSession) {
-        hasGreetedThisSession = true;
-        appendChatBubble('berta', 'Hey Nisa, how are you? What can I do for you?');
-        const greetingUrl = (CUSTOM_BERTA_AUDIO.greeting || '').trim();
-        if (greetingUrl) {
-          setMicButtonVisual('processing', 'Berta menyapa...');
-          try {
-            if (customAudioPlayer) {
-              customAudioPlayer.pause();
-              customAudioPlayer.currentTime = 0;
-            }
-            customAudioPlayer = new Audio(greetingUrl);
-            let started = false;
-            const startAfterGreeting = () => {
-              if (started) return;
-              started = true;
-              setTimeout(() => beginActualMicRecording(), 250);
-            };
-            customAudioPlayer.onended = startAfterGreeting;
-            customAudioPlayer.onerror = startAfterGreeting;
-            customAudioPlayer.play().catch(startAfterGreeting);
-            setTimeout(startAfterGreeting, 4500);
-            return;
-          } catch (e) {}
-        }
-      }
-
-      beginActualMicRecording();
     }
 
     async function sendTypedBertaMessage() {
@@ -2038,10 +2099,15 @@ ${todoStr}`;
       appendChatBubble('user', text);
 
       if (getGeminiApiKey() && navigator.onLine) {
-        showThinkingBubble('Berta sedang mengetik...');
-        const aiReply = await callGeminiWithText(text);
-        if (aiReply) {
-          appendChatBubble('berta', aiReply);
+        showThinkingBubble('Berta sedang memproses...');
+        const aiResult = await callGeminiWithText(text);
+        if (aiResult) {
+          const actionNotes = executeBertaActions(aiResult.actions);
+          appendChatBubble('berta', aiResult.reply || 'Siap Nisa!');
+          if (actionNotes.length) {
+            appendChatBubble('berta', actionNotes.join('\n'), 'action-added');
+            showToast('Berhasil ditambahkan ke Jejak Waktu!');
+          }
           return;
         }
       }
@@ -2070,6 +2136,14 @@ ${todoStr}`;
           kindClass: 'cal-type'
         }));
 
+      const manual = state.manualEvents
+        .filter(ev => ev.date === isoStr)
+        .map(ev => ({
+          title: ev.title,
+          detail: `Jam ${ev.time}${ev.room ? ' • ' + ev.room : ''}`,
+          kindClass: 'cal-type'
+        }));
+
       const tugas = state.todos
         .filter(t => t.deadline === isoStr)
         .map(t => ({
@@ -2078,7 +2152,7 @@ ${todoStr}`;
           kindClass: t.category === 'organisasi' ? 'org-type' : ''
         }));
 
-      return [...kuliah, ...gcal, ...tugas];
+      return [...kuliah, ...gcal, ...manual, ...tugas];
     }
 
     function formatNaturalDate(isoStr) {
@@ -2089,22 +2163,11 @@ ${todoStr}`;
 
     function buildLocalBertaReplyText(spokenText) {
       const q = (spokenText || '').toLowerCase().trim();
-      if (q.includes('siapa kamu') || q.includes('kamu siapa')) {
-        return 'Aku Berta, asisten pribadi kamu di aplikasi Jejak Waktu yang siap bantu cek jadwal kuliah, agenda kalender, ruangan kelas, dan deadline tugasmu!';
-      }
       if (q.includes('tugas') || q.includes('deadline')) {
         const pending = state.todos.filter(t => !t.done);
         if (!state.todos.length) return 'Belum ada tugas yang tercatat di Jejak Waktu.';
         if (!pending.length) return `Semua ${state.todos.length} tugas di Jejak Waktu sudah selesai!`;
         return `Ada ${pending.length} tugas belum selesai: ${pending.map(t => `${t.title} (${formatNaturalDate(t.deadline)})`).join(', ')}.`;
-      }
-      if (q.includes('besok')) {
-        const tm = new Date();
-        tm.setDate(tm.getDate() + 1);
-        const items = getAgendasForIsoDate(getLocalDateISO(tm));
-        return items.length
-          ? `Besok kamu ada: ${items.map(i => `${i.title} (${i.detail})`).join('; ')}.`
-          : 'Besok belum ada kegiatan yang tercatat di Jejak Waktu.';
       }
       const todayItems = getAgendasForIsoDate(getLocalDateISO(new Date()));
       return todayItems.length
@@ -2471,7 +2534,7 @@ ${todoStr}`;
     }
 
     /* ==========================================
-       PANEL 4: FOKUS (POMODORO + DERING BERBEDA)
+       PANEL 4: FOKUS (POMODORO + DERING 10 DETIK)
        ========================================== */
     let focusMode = 'pomodoro';
     let timerId = null;
@@ -2557,7 +2620,6 @@ ${todoStr}`;
     }
 
     function toggleTimer() {
-      // Buka kunci AudioContext saat user menekan Mulai
       getAudioContext();
 
       if (timerRunning) {
@@ -2588,7 +2650,6 @@ ${todoStr}`;
 
           if (countdownSec === 0) {
             if (pomoPhase === 'focus') {
-              // FOKUS HABIS -> BUNYIKAN DERING ISTIRAHAT
               playBreakBell();
               recordFocusMinutes(pomoConfig.focusMin, `Pomodoro Loop ${pomoCurrentLoop}/${pomoConfig.loops}`);
               pomoPhase = 'break';
@@ -2598,7 +2659,6 @@ ${todoStr}`;
                 `🔔 Waktu istirahat ${pomoConfig.breakMin} menit • Loop ${pomoCurrentLoop}/${pomoConfig.loops}`;
               showToast(`Waktu fokus habis! Istirahat ${pomoConfig.breakMin} menit`);
             } else {
-              // ISTIRAHAT HABIS -> BUNYIKAN DERING MULAI BELAJAR LAGI
               playResumeFocusBell();
               if (pomoCurrentLoop < pomoConfig.loops) {
                 pomoCurrentLoop++;
