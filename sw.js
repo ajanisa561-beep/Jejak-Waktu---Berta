@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jejak-waktu-offline-v10';
+const CACHE_NAME = 'jejak-waktu-offline-v11';
 const ASSETS = [
   './',
   './index.html',
