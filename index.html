@@ -11,8 +11,8 @@
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #eef7fc;
-      --surface: rgba(255, 255, 255, 0.9);
+      --bg: #ffffff;
+      --surface: #f8fafc;
       --primary: #0284c7;
       --primary-dark: #0369a1;
       --accent: #f59e0b;
@@ -20,7 +20,7 @@
       --purple: #7c3aed;
       --text: #0f172a;
       --muted: #475569;
-      --border: rgba(186, 230, 253, 0.9);
+      --border: #bae6fd;
       --radius: 18px;
     }
 
@@ -42,18 +42,6 @@
     body {
       padding-bottom: 84px;
       min-height: 100vh;
-      background-image: linear-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.25)), url('./bg-berta.jpg');
-      background-size: cover;
-      background-position: center top;
-      background-attachment: fixed;
-      transition: background-image 0.25s ease;
-    }
-
-    body.page-inner {
-      background-image: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)), url('./bg-jadwal-tugas-fokus.jpg');
-      background-size: cover;
-      background-position: center center;
-      background-attachment: fixed;
     }
 
     .app-container {
@@ -67,13 +55,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 10px;
-      margin-bottom: 8px;
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-radius: 14px;
-      border: 1px solid var(--border);
+      padding: 4px 4px 10px 4px;
     }
 
     .brand-greet span {
@@ -97,7 +79,7 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.92);
+      background: #f0f9ff;
       border: 1px solid var(--border);
       color: var(--primary-dark);
     }
@@ -126,7 +108,7 @@
       width: 6px;
       height: 6px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.25);
+      background: #cbd5e1;
       transition: all 0.25s ease;
     }
 
@@ -161,31 +143,31 @@
     }
 
     /* ==========================================
-       PANEL 1: BERANDA BERTA (BG-BERTA.JPG)
+       PANEL 1: BERANDA POLOS + BG DI KOTAK CHAT
        ========================================== */
     .berta-blank-canvas {
-      background: transparent;
-      min-height: calc(100vh - 165px);
+      background: #ffffff;
+      min-height: calc(100vh - 155px);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-end;
-      gap: 18px;
-      padding: 20px 8px 34px 8px;
+      justify-content: center;
+      gap: 22px;
+      padding: 16px 8px;
     }
 
     .berta-mic-btn {
-      width: 118px;
-      height: 118px;
+      width: 122px;
+      height: 122px;
       border-radius: 50%;
-      border: 4px solid rgba(255, 255, 255, 0.92);
+      border: 4px solid #e0f2fe;
       background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
       color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 14px 28px rgba(2, 132, 199, 0.32);
+      box-shadow: 0 14px 28px rgba(2, 132, 199, 0.24);
       transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
       touch-action: manipulation;
     }
@@ -207,8 +189,8 @@
     }
 
     .berta-mic-btn svg {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       stroke: currentColor;
       fill: none;
       stroke-width: 2.2;
@@ -216,18 +198,20 @@
       stroke-linejoin: round;
     }
 
+    /* BG-BERTA.JPG MASUK KHUSUS KE KOTAK CHAT */
     .berta-text-reply-box {
       display: none;
       width: 100%;
       max-width: 390px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid #bae6fd;
-      border-radius: 18px;
-      padding: 14px 16px;
+      min-height: 120px;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.84)), url('./bg-berta.jpg');
+      background-size: cover;
+      background-position: center top;
+      border: 1.5px solid #bae6fd;
+      border-radius: 20px;
+      padding: 16px 18px;
       text-align: left;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.1);
     }
 
     .berta-text-reply-box.visible {
@@ -235,31 +219,32 @@
     }
 
     .berta-heard-line {
-      font-size: 0.72rem;
-      color: var(--muted);
+      font-size: 0.74rem;
+      color: #334155;
       margin-bottom: 6px;
       font-style: italic;
+      font-weight: 600;
     }
 
     .berta-answer-text {
-      font-size: 0.88rem;
-      color: var(--text);
-      font-weight: 600;
+      font-size: 0.9rem;
+      color: #0f172a;
+      font-weight: 700;
       line-height: 1.5;
     }
 
     /* ==========================================
-       CARD & SUB-TABS (GLASS OVER BACKGROUND)
+       KOTAK KARTU (BG-JADWAL-TUGAS-FOKUS.JPG)
        ========================================== */
     .card {
-      background: var(--surface);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background-image: linear-gradient(rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.88)), url('./bg-jadwal-tugas-fokus.jpg');
+      background-size: cover;
+      background-position: center center;
       border-radius: var(--radius);
       padding: 15px;
       margin-bottom: 14px;
-      border: 1px solid var(--border);
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.06);
     }
 
     .card-title {
@@ -286,8 +271,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(8px);
+      background: #f0f9ff;
       padding: 4px;
       border-radius: 12px;
       margin-bottom: 12px;
@@ -308,11 +292,11 @@
     .sub-tab-btn.active {
       background: var(--primary);
       color: #ffffff;
-      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.22);
     }
 
     .btn-ghost {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.95);
       color: var(--primary);
       border: 1px solid var(--border);
       padding: 5px 10px;
@@ -341,7 +325,7 @@
 
     .collapsible-box {
       display: none;
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.96);
       border: 1px dashed #7dd3fc;
       border-radius: 13px;
       padding: 12px;
@@ -426,8 +410,8 @@
     .cal-day-cell {
       min-height: 40px;
       border-radius: 10px;
-      border: 1px solid #e0f2fe;
-      background: #ffffff;
+      border: 1px solid #bae6fd;
+      background: rgba(255, 255, 255, 0.94);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -470,6 +454,7 @@
       font-size: 0.68rem;
       color: var(--muted);
       margin-bottom: 10px;
+      font-weight: 600;
     }
 
     /* Tab Hari Kuliah Paten */
@@ -481,8 +466,8 @@
     }
 
     .day-tab {
-      background: #ffffff;
-      border: 1.5px solid #e0f2fe;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid #bae6fd;
       border-radius: 10px;
       padding: 7px 2px;
       text-align: center;
@@ -506,8 +491,8 @@
     }
 
     .agenda-item {
-      background: #ffffff;
-      border: 1px solid #e0f2fe;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #bae6fd;
       border-left: 4px solid var(--primary);
       border-radius: 12px;
       padding: 10px 12px;
@@ -581,7 +566,7 @@
        PANEL 4: FOKUS (BG-TIMER POMODORO.JPG)
        ========================================== */
     .timer-box {
-      background-image: linear-gradient(rgba(12, 45, 72, 0.76), rgba(15, 23, 42, 0.84)), url('./bg-timer%20pomodoro.jpg');
+      background-image: linear-gradient(rgba(12, 45, 72, 0.74), rgba(15, 23, 42, 0.82)), url('./bg-timer%20pomodoro.jpg');
       background-size: cover;
       background-position: center;
       color: #ffffff;
@@ -589,8 +574,8 @@
       padding: 18px 14px;
       text-align: center;
       margin-bottom: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
+      border: 1.5px solid #bae6fd;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
     }
 
     .timer-mode-tabs-2 {
@@ -761,8 +746,8 @@
       gap: 6px;
       height: 140px;
       align-items: flex-end;
-      background: #ffffff;
-      border: 1px solid #e0f2fe;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #bae6fd;
       border-radius: 14px;
       padding: 14px 8px 8px 8px;
       margin-bottom: 12px;
@@ -805,14 +790,12 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
       display: flex;
       justify-content: center;
       z-index: 95;
-      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
       padding-bottom: env(safe-area-inset-bottom);
       user-select: none;
     }
@@ -929,15 +912,10 @@
       <div class="swipe-track" id="swipeTrack">
 
         <!-- ========================================== -->
-        <!-- PANEL 1: BERANDA BERTA (BG-BERTA.JPG)      -->
+        <!-- PANEL 1: BERANDA POLOS + BG DI KOTAK CHAT -->
         <!-- ========================================== -->
         <div id="panel-home" class="panel-section">
           <div class="berta-blank-canvas">
-            <div class="berta-text-reply-box" id="bertaTextReplyBox">
-              <div class="berta-heard-line" id="bertaHeardLine">Menunggu pertanyaanmu...</div>
-              <div class="berta-answer-text" id="bertaAnswerText">Hey Nisa, how are you? What can I do for you?</div>
-            </div>
-
             <button type="button" class="berta-mic-btn" id="bertaOrbBtn" onclick="toggleBertaSession()" aria-label="Mikrofon Berta">
               <svg viewBox="0 0 24 24">
                 <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
@@ -946,6 +924,11 @@
                 <line x1="8" y1="23" x2="16" y2="23"/>
               </svg>
             </button>
+
+            <div class="berta-text-reply-box" id="bertaTextReplyBox">
+              <div class="berta-heard-line" id="bertaHeardLine">Berta mendengarkan...</div>
+              <div class="berta-answer-text" id="bertaAnswerText">Hey Nisa, how are you? What can I do for you?</div>
+            </div>
           </div>
         </div>
 
@@ -1183,12 +1166,12 @@
        ============================================================ */
     const GCAL_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzwNoBeeSU6XKn40Y4j09Rad7VDgZtRYZhoxrk0SHNWW8llSXeJfzVBzwXPapYjwtvaSA/exec";
 
-    /* FILE AUDIO SAPAAN BERTA ("Hey Nisa, how are you? What can I do for you?") */
+    /* FILE AUDIO SAPAAN BERTA */
     const CUSTOM_BERTA_AUDIO = {
       greeting: "./sapaan-berta.mp3"
     };
 
-    const STORAGE_KEY = 'jejak_waktu_nisa_v8';
+    const STORAGE_KEY = 'jejak_waktu_nisa_v9';
     const PANEL_NAMES = ['home', 'schedule', 'tasks', 'focus'];
     const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const DAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -1215,7 +1198,7 @@
     }
 
     function loadState() {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('jejak_waktu_nisa_v8');
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
@@ -1322,14 +1305,11 @@
     }
 
     /* ==========================================
-       NAVIGASI & SWIPE 4 PANEL + GANTI BACKGROUND
+       NAVIGASI & SWIPE 4 PANEL
        ========================================== */
     function goToPageIndex(index, scrollTop = true) {
       const clamped = Math.max(0, Math.min(PANEL_NAMES.length - 1, index));
       currentPageIndex = clamped;
-
-      // Panel 0 (Berta) memakai bg-berta.jpg, Panel 1-3 memakai bg-jadwal-tugas-fokus.jpg
-      document.body.classList.toggle('page-inner', clamped > 0);
 
       const track = document.getElementById('swipeTrack');
       track.classList.remove('dragging');
@@ -1507,7 +1487,6 @@
         }
       };
 
-      // Suara hanya diputar di awal saat menyapa, selanjutnya Berta menjawab dengan teks
       playGreetingAudio(startListeningLoop);
     }
 
@@ -1569,7 +1548,6 @@
 
       const keywords = extractKeywords(q);
 
-      // 1. Pertanyaan tentang ruangan / tempat kelas atau agenda
       if (q.includes('ruangan') || q.includes('ruang') || q.includes('tempat') || q.includes('lokasi') || q.includes('mana') || q.includes('kelasku')) {
         const matchedKuliah = state.kuliahSchedules.filter(k =>
           keywords.some(w => (k.title || '').toLowerCase().includes(w))
@@ -1599,7 +1577,6 @@
         }
       }
 
-      // 2. Pertanyaan tentang tugas tertentu & kapan dikumpulkan
       const matchedTodos = state.todos.filter(t =>
         keywords.some(w => (t.title || '').toLowerCase().includes(w))
       );
@@ -1612,7 +1589,6 @@
         return;
       }
 
-      // 3. Ringkasan seluruh daftar tugas
       if (q.includes('tugas') || q.includes('to do') || q.includes('todo') || q.includes('deadline') || q.includes('kumpulin') || q.includes('dikumpul')) {
         const pending = state.todos.filter(t => !t.done);
         if (!state.todos.length) {
@@ -1628,7 +1604,6 @@
         return;
       }
 
-      // 4. Kegiatan besok
       if (q.includes('besok')) {
         const tm = new Date();
         tm.setDate(tm.getDate() + 1);
@@ -1642,7 +1617,6 @@
         return;
       }
 
-      // 5. Kegiatan hari ini (default)
       const todayItems = getAgendasForIsoDate(getLocalDateISO(new Date()));
       if (!todayItems.length) {
         showBertaReply(spokenText, 'Hari ini belum ada kegiatan atau jadwal yang tercatat di Jejak Waktu.');
@@ -1716,7 +1690,7 @@
       const items = getAgendasForIsoDate(selectedDateIso);
       const listEl = document.getElementById('selectedDateAgendaList');
       if (!items.length) {
-        listEl.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.76rem; padding:14px;">Belum ada jadwal atau tugas di tanggal ini.</div>`;
+        listEl.innerHTML = `<div style="text-align:center; color:#475569; font-size:0.76rem; padding:14px;">Belum ada jadwal atau tugas di tanggal ini.</div>`;
       } else {
         listEl.innerHTML = items.map(it => `
           <div class="agenda-item ${it.kindClass}">
@@ -1775,7 +1749,7 @@
       const items = state.kuliahSchedules.filter(k => Number(k.day) === selectedKuliahDay);
 
       if (!items.length) {
-        listEl.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.78rem; padding:16px;">Belum ada jadwal kuliah pada hari ${DAY_NAMES[selectedKuliahDay]}.</div>`;
+        listEl.innerHTML = `<div style="text-align:center; color:#475569; font-size:0.78rem; padding:16px;">Belum ada jadwal kuliah pada hari ${DAY_NAMES[selectedKuliahDay]}.</div>`;
         return;
       }
 
@@ -1837,7 +1811,7 @@
 
       const el = document.getElementById('todoListContainer');
       if (!state.todos.length) {
-        el.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.78rem; padding:16px;">Belum ada tugas di to-do list.</div>`;
+        el.innerHTML = `<div style="text-align:center; color:#475569; font-size:0.78rem; padding:16px;">Belum ada tugas di to-do list.</div>`;
         return;
       }
 
@@ -2087,7 +2061,7 @@
 
       const logEl = document.getElementById('focusLogList');
       if (!state.logs.length) {
-        logEl.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.76rem; padding:12px;">Belum ada histori sesi tercatat.</div>`;
+        logEl.innerHTML = `<div style="text-align:center; color:#475569; font-size:0.76rem; padding:12px;">Belum ada histori sesi tercatat.</div>`;
       } else {
         logEl.innerHTML = state.logs.slice(0, 8).map(l => `
           <div class="agenda-item">
