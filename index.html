@@ -143,22 +143,19 @@
     }
 
     /* ==========================================
-       PANEL 1: HALAMAN PUTIH POLOS MIKROFON BERTA
+       PANEL 1: BENAR-BENAR POLOS + MIKROFON TENGAH
        ========================================== */
-    .berta-pure-stage {
+    .berta-blank-canvas {
       background: #ffffff;
-      min-height: calc(100vh - 156px);
+      min-height: calc(100vh - 150px);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
-      padding: 24px 12px;
     }
 
-    .berta-pure-mic {
-      width: 124px;
-      height: 124px;
+    .berta-mic-btn {
+      width: 128px;
+      height: 128px;
       border-radius: 50%;
       border: 4px solid #e2e8f0;
       background: #0f766e;
@@ -172,11 +169,11 @@
       touch-action: manipulation;
     }
 
-    .berta-pure-mic:active {
+    .berta-mic-btn:active {
       transform: scale(0.95);
     }
 
-    .berta-pure-mic.active {
+    .berta-mic-btn.active {
       background: #d97706;
       border-color: #fde68a;
       animation: pulseRing 1.5s infinite;
@@ -188,26 +185,14 @@
       100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
     }
 
-    .berta-pure-mic svg {
-      width: 46px;
-      height: 46px;
+    .berta-mic-btn svg {
+      width: 48px;
+      height: 48px;
       stroke: currentColor;
       fill: none;
       stroke-width: 2.2;
       stroke-linecap: round;
       stroke-linejoin: round;
-    }
-
-    .berta-pure-caption {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-align: center;
-      min-height: 22px;
-    }
-
-    .berta-pure-caption.active {
-      color: #b45309;
     }
 
     /* ==========================================
@@ -229,6 +214,16 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+    }
+
+    .task-counter-badge {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--primary-dark);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
     .sub-switch-2 {
@@ -514,13 +509,13 @@
     }
 
     /* ==========================================
-       PANEL 4: FOKUS (POMODORO 50/20 & JJ:MM:DD)
+       PANEL 4: FOKUS (FORMAT JJ:MM:DD DETAIL)
        ========================================== */
     .timer-box {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #ffffff;
       border-radius: 20px;
-      padding: 18px;
+      padding: 18px 14px;
       text-align: center;
       margin-bottom: 14px;
     }
@@ -549,18 +544,51 @@
       color: #ffffff;
     }
 
-    .timer-clock {
-      font-size: 2.15rem;
+    .hms-readout {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 8px 0 4px 0;
+    }
+
+    .hms-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 10px;
+      min-width: 68px;
+    }
+
+    .hms-num {
+      font-size: 1.65rem;
       font-weight: 800;
-      letter-spacing: 1px;
+      line-height: 1.1;
       font-variant-numeric: tabular-nums;
-      margin: 6px 0;
+    }
+
+    .hms-lbl {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .hms-sep {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #64748b;
+      margin-bottom: 12px;
     }
 
     .timer-sub {
       font-size: 0.74rem;
       color: #94a3b8;
-      margin-bottom: 12px;
+      margin: 6px 0 12px 0;
     }
 
     .timer-controls {
@@ -763,11 +791,11 @@
       <div class="swipe-track" id="swipeTrack">
 
         <!-- ========================================== -->
-        <!-- PANEL 1: BERANDA (PUTIH POLOS + MIKROFON)   -->
+        <!-- PANEL 1: POLOS PUTIH + MIKROFON SAJA       -->
         <!-- ========================================== -->
         <div id="panel-home" class="panel-section">
-          <div class="berta-pure-stage">
-            <button type="button" class="berta-pure-mic" id="bertaOrbBtn" onclick="toggleBertaSession()" aria-label="Mikrofon Berta">
+          <div class="berta-blank-canvas">
+            <button type="button" class="berta-mic-btn" id="bertaOrbBtn" onclick="toggleBertaSession()" aria-label="Mikrofon Berta">
               <svg viewBox="0 0 24 24">
                 <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
                 <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
@@ -775,7 +803,6 @@
                 <line x1="8" y1="23" x2="16" y2="23"/>
               </svg>
             </button>
-            <div class="berta-pure-caption" id="bertaCaption">Ketuk mikrofon untuk mulai bicara</div>
           </div>
         </div>
 
@@ -868,13 +895,16 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- PANEL 3: TUGAS (TO-DO LIST POLOS)          -->
+        <!-- PANEL 3: TO-DO LIST + INDIKATOR X/Y        -->
         <!-- ========================================== -->
         <div id="panel-tasks" class="panel-section">
           <div class="card">
             <div class="card-title">
               <span>To-Do List</span>
-              <button type="button" class="btn-ghost" onclick="toggleBox('addTodoBox')">+ Tambah Tugas</button>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="task-counter-badge" id="taskProgressCounter">0/0</span>
+                <button type="button" class="btn-ghost" onclick="toggleBox('addTodoBox')">+ Tugas</button>
+              </div>
             </div>
 
             <div class="collapsible-box" id="addTodoBox">
@@ -903,7 +933,7 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- PANEL 4: FOKUS (JJ:MM:DD & POMODORO 50/20)  -->
+        <!-- PANEL 4: FOKUS (JAM : MENIT : DETIK)       -->
         <!-- ========================================== -->
         <div id="panel-focus" class="panel-section">
           <div class="timer-box">
@@ -920,7 +950,23 @@
               </select>
             </div>
 
-            <div class="timer-clock" id="timerDisplay">00:50:00</div>
+            <div class="hms-readout">
+              <div class="hms-unit">
+                <span class="hms-num" id="hmsHour">00</span>
+                <span class="hms-lbl">Jam</span>
+              </div>
+              <span class="hms-sep">:</span>
+              <div class="hms-unit">
+                <span class="hms-num" id="hmsMinute">50</span>
+                <span class="hms-lbl">Menit</span>
+              </div>
+              <span class="hms-sep">:</span>
+              <div class="hms-unit">
+                <span class="hms-num" id="hmsSecond">00</span>
+                <span class="hms-lbl">Detik</span>
+              </div>
+            </div>
+
             <div class="timer-sub" id="timerSubLabel">Pomodoro • 50 Menit Belajar, 20 Menit Istirahat</div>
 
             <div class="timer-controls">
@@ -971,7 +1017,16 @@
   <div class="toast" id="toast">Tersimpan</div>
 
   <script>
-    const STORAGE_KEY = 'jejak_waktu_nisa_v3';
+    /* ============================================================
+       OPSIONAL: ISI FILE AUDIO JIKA PUNYA REKAMAN / AUDIO WEB
+       Contoh: greeting: "./berta-halo.mp3"
+       Kosongkan "" untuk memakai suara bahasa Indonesia di HP.
+       ============================================================ */
+    const CUSTOM_BERTA_AUDIO = {
+      greeting: ""
+    };
+
+    const STORAGE_KEY = 'jejak_waktu_nisa_v4';
     const PANEL_NAMES = ['home', 'schedule', 'tasks', 'focus'];
     const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const DAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -1133,11 +1188,12 @@
     }
 
     /* ==========================================
-       BERTA: SUARA & JAWABAN DARI KALENDER + TO-DO
+       BERTA: LISAN KE LISAN + OPSI FILE AUDIO
        ========================================== */
     let bertaActive = false;
     let recognition = null;
     let cachedIdVoice = null;
+    let customAudioPlayer = null;
 
     function pickIndonesianVoice() {
       if (!('speechSynthesis' in window)) return null;
@@ -1160,9 +1216,42 @@
       };
     }
 
-    function speakBerta(text) {
+    function startListeningLoop() {
+      if (!bertaActive || !recognition) return;
+      try { recognition.start(); } catch (e) {}
+    }
+
+    function playCustomAudioIfConfigured(url, onDone) {
+      if (!url || !url.trim()) return false;
+      try {
+        if (customAudioPlayer) {
+          customAudioPlayer.pause();
+          customAudioPlayer.currentTime = 0;
+        }
+        customAudioPlayer = new Audio(url.trim());
+        customAudioPlayer.onended = () => {
+          if (typeof onDone === 'function') onDone();
+        };
+        customAudioPlayer.onerror = () => {
+          if (typeof onDone === 'function') onDone();
+        };
+        customAudioPlayer.play().catch(() => {
+          if (typeof onDone === 'function') onDone();
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function speakBerta(text, useGreetingAudio = false) {
+      if (useGreetingAudio && CUSTOM_BERTA_AUDIO.greeting && CUSTOM_BERTA_AUDIO.greeting.trim()) {
+        const played = playCustomAudioIfConfigured(CUSTOM_BERTA_AUDIO.greeting, startListeningLoop);
+        if (played) return;
+      }
+
       if (!('speechSynthesis' in window)) {
-        showToast(text);
+        startListeningLoop();
         return;
       }
 
@@ -1178,29 +1267,20 @@
         utter.lang = cachedIdVoice.lang;
       }
 
-      utter.onend = () => {
-        if (bertaActive && recognition) {
-          try { recognition.start(); } catch (e) {}
-        }
-      };
-
+      utter.onend = startListeningLoop;
+      utter.onerror = startListeningLoop;
       window.speechSynthesis.speak(utter);
-    }
-
-    function setBertaUI(active, captionText) {
-      bertaActive = active;
-      const btn = document.getElementById('bertaOrbBtn');
-      const cap = document.getElementById('bertaCaption');
-      btn.classList.toggle('active', active);
-      cap.classList.toggle('active', active);
-      cap.textContent = captionText;
     }
 
     function toggleBertaSession() {
       if (bertaActive) {
-        setBertaUI(false, 'Ketuk mikrofon untuk mulai bicara');
+        bertaActive = false;
+        document.getElementById('bertaOrbBtn').classList.remove('active');
         if (recognition) {
           try { recognition.stop(); } catch (e) {}
+        }
+        if (customAudioPlayer) {
+          try { customAudioPlayer.pause(); } catch (e) {}
         }
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
@@ -1209,12 +1289,14 @@
       }
 
       cachedIdVoice = pickIndonesianVoice();
-      setBertaUI(true, 'Berta mendengarkan... (ketuk lagi untuk selesai)');
+      bertaActive = true;
+      document.getElementById('bertaOrbBtn').classList.add('active');
 
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        setBertaUI(false, 'Ketuk mikrofon untuk mulai bicara');
-        speakBerta('Halo Nisa, mikrofon tidak tersedia di browser ini.');
+        bertaActive = false;
+        document.getElementById('bertaOrbBtn').classList.remove('active');
+        showToast('Mikrofon tidak tersedia di browser ini');
         return;
       }
 
@@ -1234,7 +1316,7 @@
         }
       };
 
-      speakBerta('Halo Nisa');
+      speakBerta('Halo Nisa', true);
     }
 
     function getAgendasForIsoDate(isoStr) {
@@ -1278,7 +1360,6 @@
       const q = (spokenText || '').toLowerCase().trim();
       if (!q) return;
 
-      // 1. Cek jika menanyakan tugas tertentu dari to-do list
       const matchedTodos = state.todos.filter(t => {
         const titleLower = (t.title || '').toLowerCase();
         const words = q.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 2 && !['tugas', 'kapan', 'dikumpulin', 'kumpul', 'deadline', 'ada', 'apa', 'sih'].includes(w));
@@ -1289,41 +1370,38 @@
         const ans = matchedTodos.map(t =>
           `${t.title} ${t.done ? 'sudah selesai' : 'belum selesai'}, dikumpulin ${formatDeadlineSpeak(t.deadline)}`
         ).join('. ');
-        speakBerta(ans);
+        speakBerta(ans, false);
         return;
       }
 
-      // 2. Cek pertanyaan tentang tugas secara umum
       if (q.includes('tugas') || q.includes('to do') || q.includes('todo') || q.includes('deadline') || q.includes('kumpulin')) {
         const pending = state.todos.filter(t => !t.done);
         if (!pending.length) {
-          speakBerta('Tidak ada tugas yang belum selesai di to-do list.');
+          speakBerta('Tidak ada tugas yang belum selesai di to-do list.', false);
         } else {
           const listStr = pending.map(t => `${t.title}, deadline ${formatDeadlineSpeak(t.deadline)}`).join('; ');
-          speakBerta(`Kamu punya ${pending.length} tugas di to-do list: ${listStr}.`);
+          speakBerta(`Kamu punya ${pending.length} tugas di to-do list: ${listStr}.`, false);
         }
         return;
       }
 
-      // 3. Cek jadwal besok
       if (q.includes('besok')) {
         const tm = new Date();
         tm.setDate(tm.getDate() + 1);
         const items = getAgendasForIsoDate(getLocalDateISO(tm));
         if (!items.length) {
-          speakBerta('Besok tidak ada kegiatan atau jadwal yang tercatat.');
+          speakBerta('Besok tidak ada kegiatan atau jadwal yang tercatat.', false);
         } else {
-          speakBerta('Besok kamu ada: ' + items.map(i => `${i.title}, ${i.detail}`).join('; ') + '.');
+          speakBerta('Besok kamu ada: ' + items.map(i => `${i.title}, ${i.detail}`).join('; ') + '.', false);
         }
         return;
       }
 
-      // 4. Default: kegiatan / jadwal hari ini dari kalender
       const todayItems = getAgendasForIsoDate(getLocalDateISO(new Date()));
       if (!todayItems.length) {
-        speakBerta('Hari ini tidak ada kegiatan yang tercatat di jadwal.');
+        speakBerta('Hari ini tidak ada kegiatan yang tercatat di jadwal.', false);
       } else {
-        speakBerta('Hari ini kamu ada: ' + todayItems.map(i => `${i.title}, ${i.detail}`).join('; ') + '.');
+        speakBerta('Hari ini kamu ada: ' + todayItems.map(i => `${i.title}, ${i.detail}`).join('; ') + '.', false);
       }
     }
 
@@ -1503,7 +1581,7 @@
     }
 
     /* ==========================================
-       PANEL 3: TO-DO LIST TUGAS
+       PANEL 3: TO-DO LIST + INDIKATOR X/Y
        ========================================== */
     function addTodoItem() {
       const title = document.getElementById('todoTitle').value.trim();
@@ -1543,6 +1621,10 @@
     }
 
     function renderTodoPanel() {
+      const totalCount = state.todos.length;
+      const doneCount = state.todos.filter(t => t.done).length;
+      document.getElementById('taskProgressCounter').textContent = `${doneCount}/${totalCount}`;
+
       const el = document.getElementById('todoListContainer');
       if (!state.todos.length) {
         el.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:0.78rem; padding:16px;">Belum ada tugas di to-do list.</div>`;
@@ -1567,19 +1649,22 @@
     }
 
     /* ==========================================
-       PANEL 4: FOKUS (FORMAT JJ:MM:DD SEMUA MODE)
+       PANEL 4: FOKUS (JAM : MENIT : DETIK)
        ========================================== */
-    let focusMode = 'pomodoro'; // 'pomodoro' | 'break' | 'task'
+    let focusMode = 'pomodoro';
     let timerId = null;
     let timerRunning = false;
     let countdownSec = 50 * 60;
     let stopwatchSec = 0;
 
-    function formatHMS(totalSec) {
-      const h = Math.floor(totalSec / 3600);
-      const m = Math.floor((totalSec % 3600) / 60);
-      const s = totalSec % 60;
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    function updateHmsDisplay(totalSec) {
+      const safeSec = Math.max(0, Math.floor(totalSec));
+      const h = Math.floor(safeSec / 3600);
+      const m = Math.floor((safeSec % 3600) / 60);
+      const s = safeSec % 60;
+      document.getElementById('hmsHour').textContent = String(h).padStart(2, '0');
+      document.getElementById('hmsMinute').textContent = String(m).padStart(2, '0');
+      document.getElementById('hmsSecond').textContent = String(s).padStart(2, '0');
     }
 
     function setFocusMode(mode) {
@@ -1601,14 +1686,14 @@
 
       if (mode === 'pomodoro') {
         countdownSec = 50 * 60;
-        document.getElementById('timerDisplay').textContent = formatHMS(countdownSec);
+        updateHmsDisplay(countdownSec);
         document.getElementById('timerSubLabel').textContent = 'Pomodoro • 50 Menit Belajar, 20 Menit Istirahat';
       } else if (mode === 'break') {
         countdownSec = 20 * 60;
-        document.getElementById('timerDisplay').textContent = formatHMS(countdownSec);
+        updateHmsDisplay(countdownSec);
         document.getElementById('timerSubLabel').textContent = 'Istirahat • 20 Menit';
       } else {
-        document.getElementById('timerDisplay').textContent = '00:00:00';
+        updateHmsDisplay(0);
         document.getElementById('timerSubLabel').textContent = 'Kerjain Tugas • Jam : Menit : Detik';
       }
     }
@@ -1631,20 +1716,20 @@
       timerId = setInterval(() => {
         if (focusMode === 'task') {
           stopwatchSec++;
-          document.getElementById('timerDisplay').textContent = formatHMS(stopwatchSec);
+          updateHmsDisplay(stopwatchSec);
         } else {
           countdownSec = Math.max(0, countdownSec - 1);
-          document.getElementById('timerDisplay').textContent = formatHMS(countdownSec);
+          updateHmsDisplay(countdownSec);
           if (countdownSec === 0) {
             clearInterval(timerId);
             timerId = null;
             timerRunning = false;
             if (focusMode === 'pomodoro') {
               finishTimerSession(true);
-              speakBerta('Waktu belajar 50 menit selesai, sekarang waktu istirahat 20 menit.');
+              speakBerta('Waktu belajar 50 menit selesai, sekarang waktu istirahat 20 menit.', false);
               setFocusMode('break');
             } else {
-              speakBerta('Waktu istirahat selesai.');
+              speakBerta('Waktu istirahat selesai.', false);
               setFocusMode('pomodoro');
             }
           }
