@@ -1333,8 +1333,9 @@
             </div>
 
             <div class="sound-test-row">
-              <button type="button" class="btn-sound-chip" onclick="playBreakBell()">🔔 Tes Dering Istirahat</button>
-              <button type="button" class="btn-sound-chip" onclick="playResumeFocusBell()">⏰ Tes Dering Belajar</button>
+              <button type="button" class="btn-sound-chip" onclick="playBreakBell()">🔔 Tes Dering Istirahat (10d)</button>
+              <button type="button" class="btn-sound-chip" onclick="playResumeFocusBell()">⏰ Tes Dering Belajar (10d)</button>
+              <button type="button" class="btn-sound-chip" id="btnStopBell" style="display:none; background:#dc2626; border-color:#fecaca;" onclick="stopActiveBell()">🔇 Stop Dering</button>
             </div>
           </div>
 
@@ -1515,10 +1516,12 @@
       document.getElementById(id).classList.toggle('open');
     }
 
-    /* ==========================================
-       WEB AUDIO: DERING ISTIRAHAT VS MULAI BELAJAR
+   /* ==========================================
+       WEB AUDIO: DERING 10 DETIK (ISTIRAHAT VS BELAJAR)
        ========================================== */
     let sharedAudioCtx = null;
+    let activeBellTimer = null;
+    let activeBellEndTimeout = null;
 
     function getAudioContext() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1532,12 +1535,25 @@
       return sharedAudioCtx;
     }
 
-    function playChimeSequence(notes) {
+    function stopActiveBell() {
+      if (activeBellTimer) {
+        clearInterval(activeBellTimer);
+        activeBellTimer = null;
+      }
+      if (activeBellEndTimeout) {
+        clearTimeout(activeBellEndTimeout);
+        activeBellEndTimeout = null;
+      }
+      const stopBtn = document.getElementById('btnStopBell');
+      if (stopBtn) stopBtn.style.display = 'none';
+    }
+
+    function playSingleChimePattern(notes) {
       const ctx = getAudioContext();
       if (!ctx) return;
 
       const now = ctx.currentTime;
-      notes.forEach(({ freq, delay, duration, type = 'sine', gainVal = 0.24 }) => {
+      notes.forEach(({ freq, delay, duration, type = 'sine', gainVal = 0.25 }) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = type;
@@ -1554,27 +1570,46 @@
       });
     }
 
-    // Dering 1: Waktu Fokus Habis -> Saatnya Istirahat (Nada turun lembut menenangkan)
+    function startTenSecondBell(notes, repeatEveryMs, vibratePattern) {
+      stopActiveBell();
+      const stopBtn = document.getElementById('btnStopBell');
+      if (stopBtn) stopBtn.style.display = 'inline-block';
+
+      // Bunyi pertama langsung dimainkan
+      playSingleChimePattern(notes);
+      if (navigator.vibrate) navigator.vibrate(vibratePattern);
+
+      // Ulangi pola nada secara berkala selama 10 detik penuh
+      activeBellTimer = setInterval(() => {
+        playSingleChimePattern(notes);
+        if (navigator.vibrate) navigator.vibrate(vibratePattern);
+      }, repeatEveryMs);
+
+      activeBellEndTimeout = setTimeout(() => {
+        stopActiveBell();
+      }, 10000);
+    }
+
+    // Dering 1 (10 Detik): Waktu Fokus Habis -> Saatnya Istirahat (Nada turun lembut menenangkan)
     function playBreakBell() {
-      playChimeSequence([
-        { freq: 783.99, delay: 0.00, duration: 0.45, type: 'sine', gainVal: 0.25 }, // G5
-        { freq: 659.25, delay: 0.26, duration: 0.48, type: 'sine', gainVal: 0.25 }, // E5
-        { freq: 523.25, delay: 0.54, duration: 0.75, type: 'sine', gainVal: 0.28 }  // C5
-      ]);
-      if (navigator.vibrate) navigator.vibrate([220, 120, 220]);
+      const breakNotes = [
+        { freq: 783.99, delay: 0.00, duration: 0.36, type: 'sine', gainVal: 0.26 }, // G5
+        { freq: 659.25, delay: 0.24, duration: 0.38, type: 'sine', gainVal: 0.26 }, // E5
+        { freq: 523.25, delay: 0.48, duration: 0.55, type: 'sine', gainVal: 0.29 }  // C5
+      ];
+      startTenSecondBell(breakNotes, 1300, [220, 120, 220]);
     }
 
-    // Dering 2: Waktu Istirahat Habis -> Saatnya Mulai Belajar Lagi (Nada naik cerah bersemangat)
+    // Dering 2 (10 Detik): Waktu Istirahat Habis -> Saatnya Mulai Belajar Lagi (Nada naik cerah bersemangat)
     function playResumeFocusBell() {
-      playChimeSequence([
-        { freq: 523.25, delay: 0.00, duration: 0.26, type: 'triangle', gainVal: 0.26 }, // C5
-        { freq: 659.25, delay: 0.18, duration: 0.26, type: 'triangle', gainVal: 0.26 }, // E5
-        { freq: 783.99, delay: 0.36, duration: 0.28, type: 'triangle', gainVal: 0.26 }, // G5
-        { freq: 1046.50, delay: 0.56, duration: 0.65, type: 'triangle', gainVal: 0.30 } // C6
-      ]);
-      if (navigator.vibrate) navigator.vibrate([150, 90, 150, 90, 320]);
+      const resumeNotes = [
+        { freq: 523.25, delay: 0.00, duration: 0.20, type: 'triangle', gainVal: 0.27 }, // C5
+        { freq: 659.25, delay: 0.16, duration: 0.20, type: 'triangle', gainVal: 0.27 }, // E5
+        { freq: 783.99, delay: 0.32, duration: 0.22, type: 'triangle', gainVal: 0.27 }, // G5
+        { freq: 1046.50, delay: 0.48, duration: 0.45, type: 'triangle', gainVal: 0.31 } // C6
+      ];
+      startTenSecondBell(resumeNotes, 1200, [150, 90, 150, 90, 300]);
     }
-
     /* ==========================================
        GOOGLE AI STUDIO (GEMINI) API KEY & KONTEKS
        ========================================== */
