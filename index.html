@@ -143,7 +143,7 @@
     }
 
     /* ==========================================
-       PANEL 1: BENAR-BENAR POLOS + MIKROFON TENGAH
+       PANEL 1: POLOS PUTIH + MIKROFON TENGAH
        ========================================== */
     .berta-blank-canvas {
       background: #ffffff;
@@ -262,6 +262,11 @@
       font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -401,6 +406,12 @@
 
     .cal-day-cell.selected .cal-dot {
       background: #ffffff;
+    }
+
+    .sync-meta-line {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 10px;
     }
 
     /* Tab Hari Kuliah Paten */
@@ -769,7 +780,7 @@
     <!-- Top Header -->
     <div class="topbar">
       <div class="brand-greet">
-        <span id="todayDateLabel">Rabu, 2 Desember 2026</span>
+        <span id="todayDateLabel">Kamis, 3 Desember 2026</span>
         <strong>Jejak Waktu</strong>
       </div>
       <div id="connStatus" class="status-badge">
@@ -815,7 +826,7 @@
             <button type="button" class="sub-tab-btn" id="subtab-kuliah" onclick="switchScheduleSubTab('kuliah')">Jadwal Kuliah</button>
           </div>
 
-          <!-- SUB-PANEL 2A: KALENDER 1 - 30/31 + DETAIL HARI -->
+          <!-- SUB-PANEL 2A: KALENDER 1 - 30/31 + LIVE SYNC GOOGLE CALENDAR -->
           <div id="subpanel-calendar" class="card">
             <div class="cal-header-row">
               <button type="button" class="btn-ghost" onclick="changeCalMonth(-1)">‹</button>
@@ -828,17 +839,11 @@
             </div>
             <div class="cal-days-grid" id="calDaysGrid"></div>
 
-            <div class="card-title" style="margin-top:4px;">
+            <div class="card-title" style="margin-top:4px; margin-bottom:4px;">
               <span id="selectedDateDetailTitle">Detail Tanggal</span>
-              <button type="button" class="btn-ghost" onclick="toggleBox('importCalBox')">Impor GCal</button>
+              <button type="button" class="btn-ghost" id="btnSyncGcal" onclick="syncGoogleCalendarLive(true)">↻ Sync GCal</button>
             </div>
-
-            <div class="collapsible-box" id="importCalBox">
-              <div class="field" style="margin-bottom:0;">
-                <label>Pilih file kalender (.ics) dari Google Calendar</label>
-                <input type="file" id="icsFileInput" accept=".ics,text/calendar" onchange="handleIcsUpload(event)" />
-              </div>
-            </div>
+            <div class="sync-meta-line" id="gcalSyncInfo">Google Calendar: Menunggu sinkronisasi...</div>
 
             <div class="item-list" id="selectedDateAgendaList"></div>
           </div>
@@ -1018,15 +1023,16 @@
 
   <script>
     /* ============================================================
-       OPSIONAL: ISI FILE AUDIO JIKA PUNYA REKAMAN / AUDIO WEB
-       Contoh: greeting: "./berta-halo.mp3"
-       Kosongkan "" untuk memakai suara bahasa Indonesia di HP.
+       ENDPOINT LIVE GOOGLE APPS SCRIPT (GOOGLE CALENDAR)
        ============================================================ */
+    const GCAL_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzwNoBeeSU6XKn40Y4j09Rad7VDgZtRYZhoxrk0SHNWW8llSXeJfzVBzwXPapYjwtvaSA/exec";
+
+    /* OPSIONAL: FILE AUDIO SAPAAN BERTA */
     const CUSTOM_BERTA_AUDIO = {
       greeting: ""
     };
 
-    const STORAGE_KEY = 'jejak_waktu_nisa_v4';
+    const STORAGE_KEY = 'jejak_waktu_nisa_v5';
     const PANEL_NAMES = ['home', 'schedule', 'tasks', 'focus'];
     const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const DAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -1040,6 +1046,7 @@
     let state = {
       kuliahSchedules: [],
       calendarEvents: [],
+      lastSyncText: '',
       todos: [],
       logs: []
     };
@@ -1061,6 +1068,7 @@
             ...parsed,
             kuliahSchedules: parsed.kuliahSchedules || [],
             calendarEvents: parsed.calendarEvents || [],
+            lastSyncText: parsed.lastSyncText || '',
             todos: parsed.todos || [],
             logs: parsed.logs || []
           };
@@ -1074,6 +1082,10 @@
         month: 'long',
         year: 'numeric'
       });
+
+      if (state.lastSyncText) {
+        document.getElementById('gcalSyncInfo').textContent = state.lastSyncText;
+      }
 
       setFocusMode('pomodoro');
       renderAll();
@@ -1092,6 +1104,64 @@
 
     function toggleBox(id) {
       document.getElementById(id).classList.toggle('open');
+    }
+
+    /* ==========================================
+       SINKRONISASI LIVE GOOGLE CALENDAR
+       ========================================== */
+    async function syncGoogleCalendarLive(manualTrigger = false) {
+      if (!GCAL_SCRIPT_URL) return;
+      const btn = document.getElementById('btnSyncGcal');
+      const infoEl = document.getElementById('gcalSyncInfo');
+
+      if (!navigator.onLine) {
+        infoEl.textContent = state.lastSyncText
+          ? `${state.lastSyncText} (Offline)`
+          : 'Offline • Menampilkan cache lokal';
+        if (manualTrigger) showToast('Sedang offline, memakai data tersimpan');
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Menyinkronkan...';
+      }
+      infoEl.textContent = 'Mengambil jadwal terbaru dari Google Calendar...';
+
+      try {
+        const res = await fetch(GCAL_SCRIPT_URL, { cache: 'no-store' });
+        const data = await res.json();
+
+        if (data && data.status === 'ok' && Array.isArray(data.events)) {
+          state.calendarEvents = data.events.map((ev, idx) => ({
+            id: ev.id || (Date.now() + idx),
+            date: ev.date,
+            title: ev.title || 'Agenda',
+            time: ev.time || 'Seharian',
+            room: ev.room || ''
+          }));
+
+          const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          state.lastSyncText = `Tersinkron live pukul ${nowStr} (${state.calendarEvents.length} agenda)`;
+          infoEl.textContent = state.lastSyncText;
+
+          saveState();
+          renderCalendarPanel();
+          if (manualTrigger) showToast(`Sinkron berhasil (${state.calendarEvents.length} agenda)`);
+        } else {
+          throw new Error('Format respons tidak sesuai');
+        }
+      } catch (err) {
+        infoEl.textContent = state.lastSyncText
+          ? `${state.lastSyncText} (Gagal muat ulang)`
+          : 'Gagal terhubung ke Google Calendar';
+        if (manualTrigger) showToast('Gagal sinkron Google Calendar');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '↻ Sync GCal';
+        }
+      }
     }
 
     /* ==========================================
@@ -1482,43 +1552,6 @@
       }
     }
 
-    function handleIcsUpload(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const blocks = (ev.target.result || '').split('BEGIN:VEVENT');
-        const added = [];
-        for (let i = 1; i < blocks.length; i++) {
-          const blk = blocks[i].split('END:VEVENT')[0];
-          const sum = blk.match(/SUMMARY(?:;[^:]*)?:([^\r\n]+)/);
-          const dt = blk.match(/DTSTART(?:;[^:]*)?:([^\r\n]+)/);
-          const loc = blk.match(/LOCATION(?:;[^:]*)?:([^\r\n]+)/);
-          if (!sum || !dt) continue;
-
-          const raw = dt[1].trim();
-          const y = raw.slice(0, 4), m = raw.slice(4, 6), d = raw.slice(6, 8);
-          if (y.length !== 4) continue;
-
-          const iso = `${y}-${m}-${d}`;
-          const timeStr = raw.includes('T') && raw.length >= 13 ? `${raw.slice(9, 11)}.${raw.slice(11, 13)}` : 'Seharian';
-          added.push({
-            id: Date.now() + i,
-            date: iso,
-            title: sum[1].replace(/\\,/g, ',').trim(),
-            time: timeStr,
-            room: loc ? loc[1].replace(/\\,/g, ',').trim() : ''
-          });
-        }
-        state.calendarEvents = [...state.calendarEvents, ...added];
-        saveState();
-        renderAll();
-        document.getElementById('importCalBox').classList.remove('open');
-        showToast(`${added.length} agenda diimpor`);
-      };
-      reader.readAsText(file);
-    }
-
     function selectKuliahDay(dayIdx) {
       selectedKuliahDay = dayIdx;
       renderKuliahPanel();
@@ -1837,14 +1870,17 @@
       const text = document.getElementById('connText');
       if (navigator.onLine) {
         badge.classList.remove('offline');
-        text.textContent = 'Online • Lokal';
+        text.textContent = 'Online • Live GCal';
       } else {
         badge.classList.add('offline');
         text.textContent = 'Mode Offline';
       }
     }
 
-    window.addEventListener('online', updateNetworkBadge);
+    window.addEventListener('online', () => {
+      updateNetworkBadge();
+      syncGoogleCalendarLive(false);
+    });
     window.addEventListener('offline', updateNetworkBadge);
 
     if ('serviceWorker' in navigator) {
@@ -1856,6 +1892,7 @@
     updateNetworkBadge();
     initHorizontalSwipe();
     loadState();
+    syncGoogleCalendarLive(false);
   </script>
 </body>
 </html>
