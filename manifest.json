@@ -1,0 +1,10 @@
+{
+  "name": "Jejak Waktu",
+  "short_name": "Jejak Waktu",
+  "description": "Asisten jadwal kuliah, pengingat tugas, dan pelacak durasi belajar",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f766e",
+  "orientation": "portrait"
+}
