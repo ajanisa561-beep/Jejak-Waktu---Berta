@@ -742,13 +742,22 @@
     .tag-pill.organisasi { background: #f3e8ff; color: #6d28d9; }
 
     .btn-del-mini {
-      background: transparent;
-      border: none;
-      color: #64748b;
-      font-size: 0.78rem;
-      font-weight: 700;
+      background: rgba(241, 245, 249, 0.9);
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      color: #475569;
+      font-size: 0.76rem;
+      font-weight: 800;
       cursor: pointer;
-      padding: 2px 6px;
+      padding: 3px 7px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .btn-del-mini:active {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #dc2626;
     }
 
     /* ==========================================
@@ -1157,7 +1166,7 @@
             <div class="berta-chat-feed" id="bertaChatFeed">
               <div class="chat-bubble berta">
                 <span class="chat-sender-tag">Berta</span>
-                Ketuk tombol mikrofon biru di bawah untuk mulai bicara (tombol langsung merah tanda merekam), atau ketik perintah seperti "Masukkan tugas Manpro deadline 7 Desember 2026".
+                Ketuk tombol mikrofon biru di bawah untuk mulai bicara, atau ketik perintah seperti "Masukkan tugas Manpro deadline 7 Desember 2026".
               </div>
             </div>
 
@@ -1438,7 +1447,12 @@
        ============================================================ */
     const GCAL_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzwNoBeeSU6XKn40Y4j09Rad7VDgZtRYZhoxrk0SHNWW8llSXeJfzVBzwXPapYjwtvaSA/exec";
 
-    const STORAGE_KEY = 'jejak_waktu_nisa_v19';
+    /* FILE AUDIO SAPAAN IKONIK BERTA */
+    const CUSTOM_BERTA_AUDIO = {
+      greeting: "./sapaan-berta.mp3"
+    };
+
+    const STORAGE_KEY = 'jejak_waktu_nisa_v21';
     const GEMINI_KEY_STORAGE = 'jejak_waktu_gemini_api_key';
     const GEMINI_MODEL_NAME = 'gemini-3.5-flash-lite';
     const PANEL_NAMES = ['home', 'schedule', 'tasks', 'focus'];
@@ -1455,6 +1469,7 @@
       kuliahSchedules: [],
       calendarEvents: [],
       manualEvents: [],
+      hiddenAgendaKeys: [],
       lastSyncText: '',
       todos: [],
       logs: []
@@ -1469,6 +1484,7 @@
 
     function loadState() {
       const raw = localStorage.getItem(STORAGE_KEY)
+        || localStorage.getItem('jejak_waktu_nisa_v19')
         || localStorage.getItem('jejak_waktu_nisa_v16')
         || localStorage.getItem('jejak_waktu_nisa_v15')
         || localStorage.getItem('jejak_waktu_nisa_v14')
@@ -1485,6 +1501,7 @@
             kuliahSchedules: parsed.kuliahSchedules || [],
             calendarEvents: parsed.calendarEvents || [],
             manualEvents: parsed.manualEvents || [],
+            hiddenAgendaKeys: parsed.hiddenAgendaKeys || [],
             lastSyncText: parsed.lastSyncText || '',
             todos: parsed.todos || [],
             logs: parsed.logs || []
@@ -1891,7 +1908,7 @@ Wajib balas HANYA dalam format JSON valid:
     }
 
     /* ==========================================
-       BERTA: REKAM SUARA LANGSUNG (ANDROID & DESKTOP)
+       BERTA: SAPAAN IKONIK + REKAM SUARA HP & LAPTOP
        ========================================== */
     let isRecordingVoice = false;
     let isProcessingVoice = false;
@@ -1899,6 +1916,8 @@ Wajib balas HANYA dalam format JSON valid:
     let audioChunks = [];
     let activeMicStream = null;
     let thinkingBubbleEl = null;
+    let hasGreetedThisSession = false;
+    let customAudioPlayer = null;
 
     function scrollChatToBottom() {
       const feed = document.getElementById('bertaChatFeed');
@@ -1942,6 +1961,7 @@ Wajib balas HANYA dalam format JSON valid:
     }
 
     function resetBertaChat() {
+      hasGreetedThisSession = false;
       const feed = document.getElementById('bertaChatFeed');
       feed.innerHTML = `
         <div class="chat-bubble berta">
@@ -2004,13 +2024,13 @@ Wajib balas HANYA dalam format JSON valid:
         return;
       }
 
-      // 3. Langsung minta akses mikrofon pada ketukan jari pertama (wajib agar Android tidak memblokir!)
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         appendChatBubble('berta', 'Browser ini tidak mendukung perekaman mikrofon. Pastikan dibuka lewat Google Chrome dengan alamat HTTPS.');
         return;
       }
 
       try {
+        // 3. Kunci izin mikrofon LANGSUNG saat ketukan jari (wajib agar Android mengizinkan)
         activeMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunks = [];
 
@@ -2080,10 +2100,35 @@ Wajib balas HANYA dalam format JSON valid:
           }
         };
 
-        mediaRecorder.start();
-        isRecordingVoice = true;
-        if (navigator.vibrate) navigator.vibrate(60);
-        setMicButtonVisual('recording', 'Silakan bicara... Ketuk tombol merah jika selesai');
+        const startRecordingNow = () => {
+          if (isRecordingVoice || !mediaRecorder || mediaRecorder.state === 'recording') return;
+          mediaRecorder.start();
+          isRecordingVoice = true;
+          if (navigator.vibrate) navigator.vibrate(60);
+          setMicButtonVisual('recording', 'Silakan bicara... Ketuk tombol merah jika selesai');
+        };
+
+        // 4. Putar sapaan ikonik Berta dulu (1x di awal sesi), lalu tombol langsung merah merekam!
+        if (!hasGreetedThisSession && CUSTOM_BERTA_AUDIO.greeting) {
+          hasGreetedThisSession = true;
+          appendChatBubble('berta', 'Hey Nisa, how are you? What can I do for you?');
+          setMicButtonVisual('processing', 'Berta menyapa...');
+
+          try {
+            if (customAudioPlayer) {
+              customAudioPlayer.pause();
+              customAudioPlayer.currentTime = 0;
+            }
+            customAudioPlayer = new Audio(CUSTOM_BERTA_AUDIO.greeting);
+            customAudioPlayer.onended = startRecordingNow;
+            customAudioPlayer.onerror = startRecordingNow;
+            customAudioPlayer.play().catch(startRecordingNow);
+            setTimeout(startRecordingNow, 4500);
+            return;
+          } catch (e) {}
+        }
+
+        startRecordingNow();
       } catch (err) {
         isRecordingVoice = false;
         setMicButtonVisual('idle', 'Izin mikrofon belum aktif');
@@ -2119,10 +2164,14 @@ Wajib balas HANYA dalam format JSON valid:
     function getAgendasForIsoDate(isoStr) {
       const dt = new Date(`${isoStr}T00:00:00`);
       const dayIdx = dt.getDay();
+      const hiddenSet = new Set(state.hiddenAgendaKeys || []);
 
       const kuliah = state.kuliahSchedules
         .filter(k => Number(k.day) === dayIdx)
         .map(k => ({
+          key: `kuliah_${isoStr}_${k.id}`,
+          sourceType: 'kuliah',
+          sourceId: k.id,
           title: `${k.title} (Kuliah)`,
           detail: `Jam ${k.time}${k.room ? ' • Ruang ' + k.room : ''}`,
           kindClass: ''
@@ -2131,6 +2180,9 @@ Wajib balas HANYA dalam format JSON valid:
       const gcal = state.calendarEvents
         .filter(ev => ev.date === isoStr)
         .map(ev => ({
+          key: `gcal_${isoStr}_${ev.id}`,
+          sourceType: 'gcal',
+          sourceId: ev.id,
           title: ev.title,
           detail: `Jam ${ev.time}${ev.room ? ' • ' + ev.room : ''}`,
           kindClass: 'cal-type'
@@ -2139,6 +2191,9 @@ Wajib balas HANYA dalam format JSON valid:
       const manual = state.manualEvents
         .filter(ev => ev.date === isoStr)
         .map(ev => ({
+          key: `manual_${isoStr}_${ev.id}`,
+          sourceType: 'manual',
+          sourceId: ev.id,
           title: ev.title,
           detail: `Jam ${ev.time}${ev.room ? ' • ' + ev.room : ''}`,
           kindClass: 'cal-type'
@@ -2147,12 +2202,29 @@ Wajib balas HANYA dalam format JSON valid:
       const tugas = state.todos
         .filter(t => t.deadline === isoStr)
         .map(t => ({
+          key: `todo_${isoStr}_${t.id}`,
+          sourceType: 'todo',
+          sourceId: t.id,
           title: `${t.done ? '✓ ' : ''}${t.title}`,
           detail: `Deadline (${t.category === 'organisasi' ? 'Organisasi' : 'Kuliah'})`,
           kindClass: t.category === 'organisasi' ? 'org-type' : ''
         }));
 
-      return [...kuliah, ...gcal, ...manual, ...tugas];
+      return [...kuliah, ...gcal, ...manual, ...tugas].filter(item => !hiddenSet.has(item.key));
+    }
+
+    function removeAgendaFromDate(sourceType, sourceId, itemKey) {
+      if (sourceType === 'manual') {
+        state.manualEvents = state.manualEvents.filter(ev => String(ev.id) !== String(sourceId));
+      } else {
+        if (!Array.isArray(state.hiddenAgendaKeys)) state.hiddenAgendaKeys = [];
+        if (!state.hiddenAgendaKeys.includes(itemKey)) {
+          state.hiddenAgendaKeys.push(itemKey);
+        }
+      }
+      saveState();
+      renderCalendarPanel();
+      showToast('Kegiatan dihilangkan dari tanggal ini');
     }
 
     function formatNaturalDate(isoStr) {
@@ -2393,14 +2465,20 @@ Wajib balas HANYA dalam format JSON valid:
       if (!items.length) {
         listEl.innerHTML = `<div class="empty-box-note">Belum ada jadwal atau tugas di tanggal ini.</div>`;
       } else {
-        listEl.innerHTML = items.map(it => `
-          <div class="agenda-item ${it.kindClass}">
-            <div class="agenda-main">
-              <strong>${it.title}</strong>
-              <span>${it.detail}</span>
+        listEl.innerHTML = items.map(it => {
+          const safeType = escapeHtml(it.sourceType);
+          const safeId = escapeHtml(String(it.sourceId));
+          const safeKey = escapeHtml(it.key);
+          return `
+            <div class="agenda-item ${it.kindClass}">
+              <div class="agenda-main">
+                <strong>${escapeHtml(it.title)}</strong>
+                <span>${escapeHtml(it.detail)}</span>
+              </div>
+              <button type="button" class="btn-del-mini" title="Hilangkan kegiatan" onclick="removeAgendaFromDate('${safeType}', '${safeId}', '${safeKey}')">✕</button>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
     }
 
@@ -2457,8 +2535,8 @@ Wajib balas HANYA dalam format JSON valid:
       listEl.innerHTML = items.map(k => `
         <div class="agenda-item">
           <div class="agenda-main">
-            <strong>${k.title}</strong>
-            <span>Jam ${k.time}${k.room ? ' • Kelas: ' + k.room : ''}</span>
+            <strong>${escapeHtml(k.title)}</strong>
+            <span>Jam ${escapeHtml(k.time)}${k.room ? ' • Kelas: ' + escapeHtml(k.room) : ''}</span>
           </div>
           <button type="button" class="btn-del-mini" onclick="deleteKuliahItem(${k.id})">✕</button>
         </div>
@@ -2521,8 +2599,8 @@ Wajib balas HANYA dalam format JSON valid:
           <div class="todo-left">
             <input type="checkbox" class="todo-check" ${t.done ? 'checked' : ''} onchange="toggleTodoCheck(${t.id})" />
             <div class="agenda-main">
-              <strong style="text-decoration:${t.done ? 'line-through' : 'none'};">${t.title}</strong>
-              <span>${t.deadline ? 'Deadline: ' + t.deadline : 'Tanpa deadline'}</span>
+              <strong style="text-decoration:${t.done ? 'line-through' : 'none'};">${escapeHtml(t.title)}</strong>
+              <span>${t.deadline ? 'Deadline: ' + escapeHtml(t.deadline) : 'Tanpa deadline'}</span>
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:4px;">
@@ -2700,6 +2778,13 @@ Wajib balas HANYA dalam format JSON valid:
       renderFocusPanel();
     }
 
+    function deleteFocusLog(id) {
+      state.logs = state.logs.filter(l => String(l.id) !== String(id));
+      saveState();
+      renderFocusPanel();
+      showToast('Histori sesi dihapus');
+    }
+
     function finishTimerSession() {
       if (timerId) {
         clearInterval(timerId);
@@ -2768,13 +2853,16 @@ Wajib balas HANYA dalam format JSON valid:
       if (!state.logs.length) {
         logEl.innerHTML = `<div class="empty-box-note">Belum ada histori sesi tercatat.</div>`;
       } else {
-        logEl.innerHTML = state.logs.slice(0, 8).map(l => `
+        logEl.innerHTML = state.logs.slice(0, 15).map(l => `
           <div class="agenda-item">
             <div class="agenda-main">
-              <strong>${l.label}</strong>
-              <span>${l.date} • ${l.timeStr}</span>
+              <strong>${escapeHtml(l.label)}</strong>
+              <span>${escapeHtml(l.date)} • ${escapeHtml(l.timeStr)}</span>
             </div>
-            <span class="tag-pill kuliah">+${l.minutes} mnt</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="tag-pill kuliah">+${l.minutes} mnt</span>
+              <button type="button" class="btn-del-mini" title="Hapus histori" onclick="deleteFocusLog('${l.id}')">✕</button>
+            </div>
           </div>
         `).join('');
       }
