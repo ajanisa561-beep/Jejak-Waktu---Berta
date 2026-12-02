@@ -11,8 +11,8 @@
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
+      --bg: #ffffff;
+      --surface: #f8fafc;
       --primary: #0f766e;
       --primary-dark: #115e59;
       --accent: #f59e0b;
@@ -40,14 +40,14 @@
     }
 
     body {
-      padding-bottom: 88px;
+      padding-bottom: 84px;
       min-height: 100vh;
     }
 
     .app-container {
       max-width: 480px;
       margin: 0 auto;
-      padding: 14px;
+      padding: 12px 14px;
     }
 
     /* Top Bar */
@@ -55,18 +55,18 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 4px 2px 10px 2px;
+      padding: 2px 2px 8px 2px;
     }
 
     .brand-greet span {
       display: block;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--muted);
       font-weight: 600;
     }
 
     .brand-greet strong {
-      font-size: 1.06rem;
+      font-size: 1.05rem;
       font-weight: 800;
       color: var(--text);
     }
@@ -77,9 +77,9 @@
       gap: 6px;
       font-size: 0.68rem;
       font-weight: 700;
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: #ffffff;
+      background: var(--surface);
       border: 1px solid var(--border);
       color: var(--primary-dark);
     }
@@ -101,7 +101,7 @@
       justify-content: center;
       align-items: center;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .page-dot {
@@ -117,7 +117,7 @@
       background: var(--primary);
     }
 
-    /* Swipe Viewport & Track (4 Halaman) */
+    /* Swipe Viewport & Track */
     .swipe-viewport {
       width: 100%;
       overflow: hidden;
@@ -143,88 +143,54 @@
     }
 
     /* ==========================================
-       PANEL 1: WILAYAH BERTA (MIKROFON TENGAH)
+       PANEL 1: HALAMAN PUTIH POLOS MIKROFON BERTA
        ========================================== */
-    .berta-stage {
-      min-height: calc(100vh - 165px);
-      background: linear-gradient(180deg, #ecfdf5 0%, #f1f5f9 55%, #e2e8f0 100%);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 20px 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
-    }
-
-    .berta-header-note span {
-      display: inline-block;
+    .berta-pure-stage {
       background: #ffffff;
-      color: var(--primary-dark);
-      border: 1px solid #99f6e4;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .berta-header-note h2 {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .berta-header-note p {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .berta-center-zone {
+      min-height: calc(100vh - 156px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      margin: 18px 0;
+      gap: 16px;
+      padding: 24px 12px;
     }
 
-    .berta-mic-btn {
-      width: 112px;
-      height: 112px;
+    .berta-pure-mic {
+      width: 124px;
+      height: 124px;
       border-radius: 50%;
-      border: 5px solid #ffffff;
-      background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+      border: 4px solid #e2e8f0;
+      background: #0f766e;
       color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 16px 32px rgba(15, 118, 110, 0.28);
-      transition: transform 0.18s ease, background 0.2s ease;
+      box-shadow: 0 14px 28px rgba(15, 118, 110, 0.22);
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
       touch-action: manipulation;
     }
 
-    .berta-mic-btn:active {
+    .berta-pure-mic:active {
       transform: scale(0.95);
     }
 
-    .berta-mic-btn.active {
-      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
-      animation: micPulse 1.5s infinite;
+    .berta-pure-mic.active {
+      background: #d97706;
+      border-color: #fde68a;
+      animation: pulseRing 1.5s infinite;
     }
 
-    @keyframes micPulse {
-      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
-      70% { box-shadow: 0 0 0 18px rgba(245, 158, 11, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45); }
+      70% { box-shadow: 0 0 0 20px rgba(217, 119, 6, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
     }
 
-    .berta-mic-btn svg {
-      width: 42px;
-      height: 42px;
+    .berta-pure-mic svg {
+      width: 46px;
+      height: 46px;
       stroke: currentColor;
       fill: none;
       stroke-width: 2.2;
@@ -232,88 +198,26 @@
       stroke-linejoin: round;
     }
 
-    .berta-mic-status {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-    }
-
-    .berta-bottom-zone {
-      width: 100%;
-      text-align: left;
-    }
-
-    .berta-bubble {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 14px;
-      font-size: 0.8rem;
-      color: var(--text);
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-    }
-
-    .berta-bubble strong {
-      display: block;
-      font-size: 0.68rem;
-      color: var(--primary);
-      text-transform: uppercase;
-      margin-bottom: 3px;
-    }
-
-    .berta-quick-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .q-chip {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.7rem;
+    .berta-pure-caption {
+      font-size: 0.84rem;
       font-weight: 700;
-      cursor: pointer;
+      color: var(--muted);
+      text-align: center;
+      min-height: 22px;
     }
 
-    .berta-input-bar {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .berta-input-bar input {
-      flex: 1;
-      padding: 9px 11px;
-      border-radius: 11px;
-      border: 1.5px solid var(--border);
-      font-size: 0.82rem;
-      background: #ffffff;
-    }
-
-    .berta-input-bar button {
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      border-radius: 11px;
-      padding: 0 14px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
+    .berta-pure-caption.active {
+      color: #b45309;
     }
 
     /* ==========================================
        CARD & SUB-TABS
        ========================================== */
     .card {
-      background: var(--card);
+      background: var(--surface);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 15px;
       margin-bottom: 14px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
       border: 1px solid var(--border);
     }
 
@@ -334,7 +238,7 @@
       background: #f1f5f9;
       padding: 4px;
       border-radius: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .sub-tab-btn {
@@ -355,7 +259,7 @@
     }
 
     .btn-ghost {
-      background: #f1f5f9;
+      background: #ffffff;
       color: var(--primary);
       border: 1px solid var(--border);
       padding: 5px 10px;
@@ -379,7 +283,7 @@
 
     .collapsible-box {
       display: none;
-      background: #f8fafc;
+      background: #ffffff;
       border: 1px dashed #94a3b8;
       border-radius: 13px;
       padding: 12px;
@@ -465,7 +369,7 @@
       min-height: 40px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: #f8fafc;
+      background: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -473,7 +377,6 @@
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      position: relative;
     }
 
     .cal-day-cell.empty {
@@ -514,7 +417,7 @@
     }
 
     .day-tab {
-      background: #f8fafc;
+      background: #ffffff;
       border: 1.5px solid var(--border);
       border-radius: 10px;
       padding: 7px 2px;
@@ -539,7 +442,7 @@
     }
 
     .agenda-item {
-      background: #f8fafc;
+      background: #ffffff;
       border: 1px solid var(--border);
       border-left: 4px solid var(--primary);
       border-radius: 12px;
@@ -647,7 +550,7 @@
     }
 
     .timer-clock {
-      font-size: 2.35rem;
+      font-size: 2.15rem;
       font-weight: 800;
       letter-spacing: 1px;
       font-variant-numeric: tabular-nums;
@@ -694,7 +597,7 @@
       gap: 6px;
       height: 140px;
       align-items: flex-end;
-      background: #f8fafc;
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 8px 8px 8px;
@@ -860,58 +763,32 @@
       <div class="swipe-track" id="swipeTrack">
 
         <!-- ========================================== -->
-        <!-- PANEL 1: BERANDA (FOKUS WILAYAH BERTA)     -->
+        <!-- PANEL 1: BERANDA (PUTIH POLOS + MIKROFON)   -->
         <!-- ========================================== -->
         <div id="panel-home" class="panel-section">
-          <div class="berta-stage">
-            <div class="berta-header-note">
-              <span id="bertaBadge">Berta • Siaga</span>
-              <h2>Berta</h2>
-              <p>Ketuk mikrofon di tengah untuk mulai bicara, ketuk lagi untuk selesai.</p>
-            </div>
-
-            <div class="berta-center-zone">
-              <button type="button" class="berta-mic-btn" id="bertaOrbBtn" onclick="toggleBertaSession()" aria-label="Mikrofon Berta">
-                <svg viewBox="0 0 24 24">
-                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                  <line x1="12" y1="19" x2="12" y2="23"/>
-                  <line x1="8" y1="23" x2="16" y2="23"/>
-                </svg>
-              </button>
-              <div class="berta-mic-status" id="bertaOrbText">Ketuk untuk Mulai</div>
-            </div>
-
-            <div class="berta-bottom-zone">
-              <div class="berta-bubble">
-                <strong>Respon Berta</strong>
-                <span id="bertaReplyText">Halo Nisa! Ketuk tombol mikrofon di tengah untuk mulai interaksi suara, atau tanyakan jadwal dan tugasmu.</span>
-              </div>
-
-              <div class="berta-quick-row">
-                <button type="button" class="q-chip" onclick="askBertaQuery('jadwal hari ini apa')">Jadwal hari ini?</button>
-                <button type="button" class="q-chip" onclick="askBertaQuery('jadwal besok apa')">Jadwal besok?</button>
-                <button type="button" class="q-chip" onclick="askBertaQuery('tugas apa yang belum selesai')">Tugas aktif?</button>
-              </div>
-
-              <div class="berta-input-bar">
-                <input type="text" id="bertaManualInput" placeholder="Ketik pesan ke Berta..." onkeydown="if(event.key==='Enter') handleManualAsk()" />
-                <button type="button" onclick="handleManualAsk()">Kirim</button>
-              </div>
-            </div>
+          <div class="berta-pure-stage">
+            <button type="button" class="berta-pure-mic" id="bertaOrbBtn" onclick="toggleBertaSession()" aria-label="Mikrofon Berta">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+              </svg>
+            </button>
+            <div class="berta-pure-caption" id="bertaCaption">Ketuk mikrofon untuk mulai bicara</div>
           </div>
         </div>
 
         <!-- ========================================== -->
-        <!-- PANEL 2: JADWAL (2 SUB-PANEL: TANGGAL & KULIAH) -->
+        <!-- PANEL 2: JADWAL (KALENDER TANGGAL & KULIAH) -->
         <!-- ========================================== -->
         <div id="panel-schedule" class="panel-section">
           <div class="sub-switch-2">
-            <button type="button" class="sub-tab-btn active" id="subtab-calendar" onclick="switchScheduleSubTab('calendar')">1. Kalender Tanggal</button>
-            <button type="button" class="sub-tab-btn" id="subtab-kuliah" onclick="switchScheduleSubTab('kuliah')">2. Jadwal Kuliah</button>
+            <button type="button" class="sub-tab-btn active" id="subtab-calendar" onclick="switchScheduleSubTab('calendar')">Penanggalan Tanggal</button>
+            <button type="button" class="sub-tab-btn" id="subtab-kuliah" onclick="switchScheduleSubTab('kuliah')">Jadwal Kuliah</button>
           </div>
 
-          <!-- SUB-PANEL 2A: PENANGGALAN TANGGAL 1 - 30/31 + DETAIL HARI -->
+          <!-- SUB-PANEL 2A: KALENDER 1 - 30/31 + DETAIL HARI -->
           <div id="subpanel-calendar" class="card">
             <div class="cal-header-row">
               <button type="button" class="btn-ghost" onclick="changeCalMonth(-1)">‹</button>
@@ -925,27 +802,24 @@
             <div class="cal-days-grid" id="calDaysGrid"></div>
 
             <div class="card-title" style="margin-top:4px;">
-              <span id="selectedDateDetailTitle">Detail Hari Ini</span>
+              <span id="selectedDateDetailTitle">Detail Tanggal</span>
               <button type="button" class="btn-ghost" onclick="toggleBox('importCalBox')">Impor GCal</button>
             </div>
 
             <div class="collapsible-box" id="importCalBox">
-              <div style="font-size:0.74rem; font-weight:700; color:var(--primary-dark); margin-bottom:4px;">
-                Impor Kalender dari Google Calendar (.ics)
+              <div class="field" style="margin-bottom:0;">
+                <label>Pilih file kalender (.ics) dari Google Calendar</label>
+                <input type="file" id="icsFileInput" accept=".ics,text/calendar" onchange="handleIcsUpload(event)" />
               </div>
-              <p style="font-size:0.7rem; color:var(--muted); margin-bottom:8px;">
-                Ekspor kalender dari Google Calendar ke file <b>.ics</b>, lalu pilih filenya di bawah ini:
-              </p>
-              <input type="file" id="icsFileInput" accept=".ics,text/calendar" onchange="handleIcsUpload(event)" />
             </div>
 
             <div class="item-list" id="selectedDateAgendaList"></div>
           </div>
 
-          <!-- SUB-PANEL 2B: JADWAL KULIAH PATEN (JAM & TEMPAT KELAS) -->
+          <!-- SUB-PANEL 2B: JADWAL KULIAH PATEN -->
           <div id="subpanel-kuliah" class="card" style="display:none;">
             <div class="card-title">
-              <span>Jadwal Kuliah Paten</span>
+              <span>Jadwal Kuliah</span>
               <button type="button" class="btn-ghost" onclick="toggleBox('addKuliahBox')">+ Tambah</button>
             </div>
 
@@ -964,17 +838,17 @@
                   </select>
                 </div>
                 <div class="field">
-                  <label>Jam Kuliah</label>
+                  <label>Jam</label>
                   <input type="text" id="kuliahTime" placeholder="08.00 - 09.40" />
                 </div>
               </div>
               <div class="field">
                 <label>Mata Kuliah</label>
-                <input type="text" id="kuliahTitle" placeholder="Contoh: Pemrograman Web" />
+                <input type="text" id="kuliahTitle" placeholder="Contoh: Bahasa Indonesia" />
               </div>
               <div class="field">
-                <label>Ruang / Tempat Kelas</label>
-                <input type="text" id="kuliahRoom" placeholder="Contoh: Gedung A Ruang 302" />
+                <label>Tempat / Ruang Kelas</label>
+                <input type="text" id="kuliahRoom" placeholder="Contoh: Gedung A R.201" />
               </div>
               <button type="button" class="btn-primary" onclick="addKuliahItem()">Simpan Jadwal Kuliah</button>
             </div>
@@ -994,34 +868,34 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- PANEL 3: TUGAS (TO-DO LIST CENTANG)         -->
+        <!-- PANEL 3: TUGAS (TO-DO LIST POLOS)          -->
         <!-- ========================================== -->
         <div id="panel-tasks" class="panel-section">
           <div class="card">
             <div class="card-title">
-              <span>To-Do List Tugas</span>
-              <button type="button" class="btn-ghost" onclick="toggleBox('addTodoBox')">+ Tugas Baru</button>
+              <span>To-Do List</span>
+              <button type="button" class="btn-ghost" onclick="toggleBox('addTodoBox')">+ Tambah Tugas</button>
             </div>
 
             <div class="collapsible-box" id="addTodoBox">
               <div class="field">
-                <label>Nama Tugas</label>
-                <input type="text" id="todoTitle" placeholder="Contoh: Ringkasan Bab 4 / Rekap Rapat" />
+                <label>Tugas</label>
+                <input type="text" id="todoTitle" placeholder="Contoh: Tugas Bahasa Indonesia" />
               </div>
               <div class="input-row">
                 <div class="field">
-                  <label>Kategori</label>
+                  <label>Jenis</label>
                   <select id="todoCategory">
                     <option value="kuliah">Kuliah</option>
                     <option value="organisasi">Organisasi</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label>Tanggal Tenggat</label>
+                  <label>Deadline</label>
                   <input type="date" id="todoDate" />
                 </div>
               </div>
-              <button type="button" class="btn-primary" onclick="addTodoItem()">Tambahkan ke To-Do</button>
+              <button type="button" class="btn-primary" onclick="addTodoItem()">Simpan Tugas</button>
             </div>
 
             <div class="item-list" id="todoListContainer"></div>
@@ -1029,7 +903,7 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- PANEL 4: FOKUS (POMODORO 50/20 & JJ:MM:DD)  -->
+        <!-- PANEL 4: FOKUS (JJ:MM:DD & POMODORO 50/20)  -->
         <!-- ========================================== -->
         <div id="panel-focus" class="panel-section">
           <div class="timer-box">
@@ -1041,13 +915,13 @@
 
             <div id="taskSelectWrap" style="display:none; margin-bottom:10px; text-align:left;">
               <select id="focusTaskSelect" style="background:#1e293b; color:#ffffff; border-color:#334155;">
-                <option value="Tugas Kuliah">Kerjain Tugas Kuliah</option>
-                <option value="Tugas Organisasi">Kerjain Tugas Organisasi</option>
+                <option value="Kerjain Tugas Kuliah">Kerjain Tugas Kuliah</option>
+                <option value="Kerjain Tugas Organisasi">Kerjain Tugas Organisasi</option>
               </select>
             </div>
 
-            <div class="timer-clock" id="timerDisplay">50:00</div>
-            <div class="timer-sub" id="timerSubLabel">Mode Pomodoro • 50 Menit Belajar, 20 Menit Istirahat</div>
+            <div class="timer-clock" id="timerDisplay">00:50:00</div>
+            <div class="timer-sub" id="timerSubLabel">Pomodoro • 50 Menit Belajar, 20 Menit Istirahat</div>
 
             <div class="timer-controls">
               <button type="button" class="btn-timer-start" id="btnStartPause" onclick="toggleTimer()">Mulai</button>
@@ -1097,7 +971,7 @@
   <div class="toast" id="toast">Tersimpan</div>
 
   <script>
-    const STORAGE_KEY = 'jejak_waktu_nisa_v2';
+    const STORAGE_KEY = 'jejak_waktu_nisa_v3';
     const PANEL_NAMES = ['home', 'schedule', 'tasks', 'focus'];
     const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const DAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -1105,14 +979,14 @@
     let currentPageIndex = 0;
     let selectedKuliahDay = new Date().getDay();
     let calYear = new Date().getFullYear();
-    let calMonth = new Date().getMonth(); // 0-11
+    let calMonth = new Date().getMonth();
     let selectedDateIso = getLocalDateISO(new Date());
 
     let state = {
-      kuliahSchedules: [], // { id, day, title, time, room }
-      calendarEvents: [],  // { id, date, title, time, room }
-      todos: [],           // { id, title, category, deadline, done }
-      logs: []             // { id, date, label, minutes, timeStr }
+      kuliahSchedules: [],
+      calendarEvents: [],
+      todos: [],
+      logs: []
     };
 
     function getLocalDateISO(d = new Date()) {
@@ -1259,7 +1133,7 @@
     }
 
     /* ==========================================
-       BERTA: SUARA INDONESIA LEBIH ALAMI & 2-KLIK
+       BERTA: SUARA & JAWABAN DARI KALENDER + TO-DO
        ========================================== */
     let bertaActive = false;
     let recognition = null;
@@ -1270,14 +1144,12 @@
       const voices = window.speechSynthesis.getVoices() || [];
       if (!voices.length) return null;
 
-      // Prioritaskan suara Bahasa Indonesia (id-ID / id)
       const exactId = voices.find(v => (v.lang || '').toLowerCase() === 'id-id');
       if (exactId) return exactId;
 
       const anyId = voices.find(v => (v.lang || '').toLowerCase().startsWith('id'));
       if (anyId) return anyId;
 
-      // Fallback Bahasa Melayu (ms) lebih dekat ke pelafalan Melayu/Indonesia daripada aksen Inggris
       const msVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('ms'));
       return msVoice || null;
     }
@@ -1289,13 +1161,15 @@
     }
 
     function speakBerta(text) {
-      document.getElementById('bertaReplyText').textContent = text;
-      if (!('speechSynthesis' in window)) return;
+      if (!('speechSynthesis' in window)) {
+        showToast(text);
+        return;
+      }
 
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'id-ID';
-      utter.rate = 0.98;
+      utter.rate = 0.96;
       utter.pitch = 1.0;
 
       if (!cachedIdVoice) cachedIdVoice = pickIndonesianVoice();
@@ -1313,33 +1187,34 @@
       window.speechSynthesis.speak(utter);
     }
 
-    function setBertaUI(active, labelText, badgeText) {
+    function setBertaUI(active, captionText) {
       bertaActive = active;
-      document.getElementById('bertaOrbBtn').classList.toggle('active', active);
-      document.getElementById('bertaOrbText').textContent = labelText;
-      document.getElementById('bertaBadge').textContent = badgeText;
+      const btn = document.getElementById('bertaOrbBtn');
+      const cap = document.getElementById('bertaCaption');
+      btn.classList.toggle('active', active);
+      cap.classList.toggle('active', active);
+      cap.textContent = captionText;
     }
 
     function toggleBertaSession() {
       if (bertaActive) {
-        setBertaUI(false, 'Ketuk untuk Mulai', 'Berta • Selesai');
+        setBertaUI(false, 'Ketuk mikrofon untuk mulai bicara');
         if (recognition) {
           try { recognition.stop(); } catch (e) {}
         }
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
         }
-        showToast('Sesi Berta selesai');
         return;
       }
 
       cachedIdVoice = pickIndonesianVoice();
-      setBertaUI(true, 'Ketuk untuk Selesai', 'Berta • Aktif');
+      setBertaUI(true, 'Berta mendengarkan... (ketuk lagi untuk selesai)');
 
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        speakBerta('Halo Nisa! Mikrofon browser ini tidak tersedia, kamu bisa ketik pesan atau tap pilihan cepat di bawah.');
-        setBertaUI(false, 'Ketuk untuk Mulai', 'Berta • Mode Teks');
+        setBertaUI(false, 'Ketuk mikrofon untuk mulai bicara');
+        speakBerta('Halo Nisa, mikrofon tidak tersedia di browser ini.');
         return;
       }
 
@@ -1350,7 +1225,7 @@
 
       recognition.onresult = (event) => {
         const spoken = event.results[0][0].transcript || '';
-        askBertaQuery(spoken, true);
+        answerSpokenQuestion(spoken);
       };
 
       recognition.onend = () => {
@@ -1359,7 +1234,7 @@
         }
       };
 
-      speakBerta('Halo Nisa, ada yang bisa Berta bantu?');
+      speakBerta('Halo Nisa');
     }
 
     function getAgendasForIsoDate(isoStr) {
@@ -1370,7 +1245,7 @@
         .filter(k => Number(k.day) === dayIdx)
         .map(k => ({
           title: `${k.title} (Kuliah)`,
-          detail: `Jam ${k.time}${k.room ? ' • ' + k.room : ''}`,
+          detail: `Jam ${k.time}${k.room ? ' di ' + k.room : ''}`,
           kindClass: ''
         }));
 
@@ -1378,7 +1253,7 @@
         .filter(ev => ev.date === isoStr)
         .map(ev => ({
           title: ev.title,
-          detail: `Jam ${ev.time}${ev.room ? ' • ' + ev.room : ''}`,
+          detail: `Jam ${ev.time}${ev.room ? ' di ' + ev.room : ''}`,
           kindClass: 'cal-type'
         }));
 
@@ -1386,56 +1261,74 @@
         .filter(t => t.deadline === isoStr)
         .map(t => ({
           title: `${t.done ? '✓ ' : ''}${t.title}`,
-          detail: `Tugas ${t.category === 'organisasi' ? 'Organisasi' : 'Kuliah'}`,
+          detail: `Deadline hari ini`,
           kindClass: t.category === 'organisasi' ? 'org-type' : ''
         }));
 
       return [...kuliah, ...gcal, ...tugas];
     }
 
-    function askBertaQuery(queryText, withVoice = true) {
-      const q = (queryText || '').toLowerCase().trim();
+    function formatDeadlineSpeak(isoStr) {
+      if (!isoStr) return 'belum ditentukan tanggalnya';
+      const d = new Date(`${isoStr}T00:00:00`);
+      return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+
+    function answerSpokenQuestion(spokenText) {
+      const q = (spokenText || '').toLowerCase().trim();
       if (!q) return;
 
-      let reply = '';
+      // 1. Cek jika menanyakan tugas tertentu dari to-do list
+      const matchedTodos = state.todos.filter(t => {
+        const titleLower = (t.title || '').toLowerCase();
+        const words = q.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 2 && !['tugas', 'kapan', 'dikumpulin', 'kumpul', 'deadline', 'ada', 'apa', 'sih'].includes(w));
+        return words.some(w => titleLower.includes(w));
+      });
+
+      if (matchedTodos.length > 0) {
+        const ans = matchedTodos.map(t =>
+          `${t.title} ${t.done ? 'sudah selesai' : 'belum selesai'}, dikumpulin ${formatDeadlineSpeak(t.deadline)}`
+        ).join('. ');
+        speakBerta(ans);
+        return;
+      }
+
+      // 2. Cek pertanyaan tentang tugas secara umum
+      if (q.includes('tugas') || q.includes('to do') || q.includes('todo') || q.includes('deadline') || q.includes('kumpulin')) {
+        const pending = state.todos.filter(t => !t.done);
+        if (!pending.length) {
+          speakBerta('Tidak ada tugas yang belum selesai di to-do list.');
+        } else {
+          const listStr = pending.map(t => `${t.title}, deadline ${formatDeadlineSpeak(t.deadline)}`).join('; ');
+          speakBerta(`Kamu punya ${pending.length} tugas di to-do list: ${listStr}.`);
+        }
+        return;
+      }
+
+      // 3. Cek jadwal besok
       if (q.includes('besok')) {
         const tm = new Date();
         tm.setDate(tm.getDate() + 1);
         const items = getAgendasForIsoDate(getLocalDateISO(tm));
         if (!items.length) {
-          reply = 'Besok belum ada jadwal atau tugas yang tercatat.';
+          speakBerta('Besok tidak ada kegiatan atau jadwal yang tercatat.');
         } else {
-          reply = 'Agenda besok: ' + items.map(i => `${i.title} (${i.detail})`).join('; ') + '.';
+          speakBerta('Besok kamu ada: ' + items.map(i => `${i.title}, ${i.detail}`).join('; ') + '.');
         }
-      } else if (q.includes('tugas')) {
-        const active = state.todos.filter(t => !t.done);
-        reply = active.length
-          ? `Kamu punya ${active.length} tugas belum selesai: ` + active.slice(0, 4).map(t => t.title).join(', ') + '.'
-          : 'Semua tugas di to-do list sudah selesai.';
-      } else {
-        const todayItems = getAgendasForIsoDate(getLocalDateISO(new Date()));
-        reply = todayItems.length
-          ? 'Hari ini kamu ada: ' + todayItems.map(i => `${i.title} (${i.detail})`).join('; ') + '.'
-          : 'Hari ini belum ada agenda atau tugas yang tercatat.';
+        return;
       }
 
-      if (withVoice) {
-        speakBerta(reply);
+      // 4. Default: kegiatan / jadwal hari ini dari kalender
+      const todayItems = getAgendasForIsoDate(getLocalDateISO(new Date()));
+      if (!todayItems.length) {
+        speakBerta('Hari ini tidak ada kegiatan yang tercatat di jadwal.');
       } else {
-        document.getElementById('bertaReplyText').textContent = reply;
+        speakBerta('Hari ini kamu ada: ' + todayItems.map(i => `${i.title}, ${i.detail}`).join('; ') + '.');
       }
-    }
-
-    function handleManualAsk() {
-      const inp = document.getElementById('bertaManualInput');
-      const v = inp.value.trim();
-      if (!v) return;
-      inp.value = '';
-      askBertaQuery(v, true);
     }
 
     /* ==========================================
-       JADWAL: 2 SUB-PANEL (KALENDER & KULIAH)
+       JADWAL: PENANGGALAN TANGGAL & JADWAL KULIAH
        ========================================== */
     function switchScheduleSubTab(tab) {
       document.getElementById('subtab-calendar').classList.toggle('active', tab === 'calendar');
@@ -1459,7 +1352,6 @@
       document.getElementById('calMonthTitle').textContent = monthLabel;
 
       const firstDayObj = new Date(calYear, calMonth, 1);
-      // Senin = 0 ... Minggu = 6
       const startOffset = (firstDayObj.getDay() + 6) % 7;
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
       const todayIso = getLocalDateISO(new Date());
@@ -1499,7 +1391,7 @@
       const items = getAgendasForIsoDate(selectedDateIso);
       const listEl = document.getElementById('selectedDateAgendaList');
       if (!items.length) {
-        listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:0.76rem; padding:14px;">Tidak ada tugas atau kegiatan pada tanggal ini.</div>`;
+        listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:0.76rem; padding:14px;">Belum ada jadwal atau tugas di tanggal ini.</div>`;
       } else {
         listEl.innerHTML = items.map(it => `
           <div class="agenda-item ${it.kindClass}">
@@ -1544,7 +1436,7 @@
         saveState();
         renderAll();
         document.getElementById('importCalBox').classList.remove('open');
-        showToast(`${added.length} agenda Google Calendar masuk`);
+        showToast(`${added.length} agenda diimpor`);
       };
       reader.readAsText(file);
     }
@@ -1603,7 +1495,7 @@
         <div class="agenda-item">
           <div class="agenda-main">
             <strong>${k.title}</strong>
-            <span>Jam ${k.time}${k.room ? ' • Tempat: ' + k.room : ''}</span>
+            <span>Jam ${k.time}${k.room ? ' • Kelas: ' + k.room : ''}</span>
           </div>
           <button type="button" class="btn-del-mini" onclick="deleteKuliahItem(${k.id})">✕</button>
         </div>
@@ -1618,7 +1510,7 @@
       const category = document.getElementById('todoCategory').value;
       const deadline = document.getElementById('todoDate').value;
 
-      if (!title) return showToast('Tulis nama tugas dulu');
+      if (!title) return showToast('Isi nama tugas dulu');
 
       state.todos.unshift({
         id: Date.now(),
@@ -1632,7 +1524,7 @@
       document.getElementById('addTodoBox').classList.remove('open');
       saveState();
       renderAll();
-      showToast('Tugas masuk to-do list');
+      showToast('Tugas ditambahkan');
     }
 
     function toggleTodoCheck(id) {
@@ -1653,17 +1545,17 @@
     function renderTodoPanel() {
       const el = document.getElementById('todoListContainer');
       if (!state.todos.length) {
-        el.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:0.78rem; padding:16px;">To-do list masih kosong. Tap "+ Tugas Baru" untuk menambah.</div>`;
+        el.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:0.78rem; padding:16px;">Belum ada tugas di to-do list.</div>`;
         return;
       }
 
       el.innerHTML = state.todos.map(t => `
-        <div class="agenda-item ${t.category === 'organisasi' ? 'org-type' : ''}" style="opacity:${t.done ? '0.62' : '1'};">
+        <div class="agenda-item ${t.category === 'organisasi' ? 'org-type' : ''}" style="opacity:${t.done ? '0.6' : '1'};">
           <div class="todo-left">
             <input type="checkbox" class="todo-check" ${t.done ? 'checked' : ''} onchange="toggleTodoCheck(${t.id})" />
             <div class="agenda-main">
               <strong style="text-decoration:${t.done ? 'line-through' : 'none'};">${t.title}</strong>
-              <span>${t.deadline ? 'Tenggat: ' + t.deadline : 'Tanpa tenggat'}</span>
+              <span>${t.deadline ? 'Deadline: ' + t.deadline : 'Tanpa deadline'}</span>
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:4px;">
@@ -1675,7 +1567,7 @@
     }
 
     /* ==========================================
-       PANEL 4: FOKUS (POMODORO 50/20 & JJ:MM:DD)
+       PANEL 4: FOKUS (FORMAT JJ:MM:DD SEMUA MODE)
        ========================================== */
     let focusMode = 'pomodoro'; // 'pomodoro' | 'break' | 'task'
     let timerId = null;
@@ -1683,13 +1575,7 @@
     let countdownSec = 50 * 60;
     let stopwatchSec = 0;
 
-    function formatMMSS(totalSec) {
-      const m = Math.floor(totalSec / 60);
-      const s = totalSec % 60;
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
-    function formatHHMMSS(totalSec) {
+    function formatHMS(totalSec) {
       const h = Math.floor(totalSec / 3600);
       const m = Math.floor((totalSec % 3600) / 60);
       const s = totalSec % 60;
@@ -1715,12 +1601,12 @@
 
       if (mode === 'pomodoro') {
         countdownSec = 50 * 60;
-        document.getElementById('timerDisplay').textContent = formatMMSS(countdownSec);
-        document.getElementById('timerSubLabel').textContent = 'Pomodoro Belajar • 50 Menit Belajar, 20 Menit Istirahat';
+        document.getElementById('timerDisplay').textContent = formatHMS(countdownSec);
+        document.getElementById('timerSubLabel').textContent = 'Pomodoro • 50 Menit Belajar, 20 Menit Istirahat';
       } else if (mode === 'break') {
         countdownSec = 20 * 60;
-        document.getElementById('timerDisplay').textContent = formatMMSS(countdownSec);
-        document.getElementById('timerSubLabel').textContent = 'Pomodoro Istirahat • 20 Menit Istirahat';
+        document.getElementById('timerDisplay').textContent = formatHMS(countdownSec);
+        document.getElementById('timerSubLabel').textContent = 'Istirahat • 20 Menit';
       } else {
         document.getElementById('timerDisplay').textContent = '00:00:00';
         document.getElementById('timerSubLabel').textContent = 'Kerjain Tugas • Jam : Menit : Detik';
@@ -1740,25 +1626,25 @@
       timerRunning = true;
       document.getElementById('btnStartPause').textContent = 'Jeda';
       document.getElementById('timerSubLabel').textContent =
-        focusMode === 'break' ? 'Sedang istirahat 20 menit...' : 'Sedang berjalan...';
+        focusMode === 'break' ? 'Sedang istirahat...' : 'Sedang berjalan...';
 
       timerId = setInterval(() => {
         if (focusMode === 'task') {
           stopwatchSec++;
-          document.getElementById('timerDisplay').textContent = formatHHMMSS(stopwatchSec);
+          document.getElementById('timerDisplay').textContent = formatHMS(stopwatchSec);
         } else {
           countdownSec = Math.max(0, countdownSec - 1);
-          document.getElementById('timerDisplay').textContent = formatMMSS(countdownSec);
+          document.getElementById('timerDisplay').textContent = formatHMS(countdownSec);
           if (countdownSec === 0) {
             clearInterval(timerId);
             timerId = null;
             timerRunning = false;
             if (focusMode === 'pomodoro') {
               finishTimerSession(true);
-              speakBerta('Sesi belajar 50 menit selesai, sekarang waktu istirahat 20 menit.');
+              speakBerta('Waktu belajar 50 menit selesai, sekarang waktu istirahat 20 menit.');
               setFocusMode('break');
             } else {
-              speakBerta('Waktu istirahat 20 menit selesai.');
+              speakBerta('Waktu istirahat selesai.');
               setFocusMode('pomodoro');
             }
           }
@@ -1788,13 +1674,13 @@
       const mins = Math.max(1, Math.round(secSpent / 60));
       if (secSpent < 10 && !completedFull) {
         setFocusMode(focusMode);
-        showToast('Durasi terlalu singkat untuk dicatat');
+        showToast('Durasi terlalu singkat');
         return;
       }
 
       const label = focusMode === 'task'
         ? document.getElementById('focusTaskSelect').value
-        : 'Pomodoro Belajar (50 mnt)';
+        : 'Pomodoro Belajar (50/20)';
 
       state.logs.unshift({
         id: Date.now(),
