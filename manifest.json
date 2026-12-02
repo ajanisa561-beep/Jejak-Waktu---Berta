@@ -1,10 +1,10 @@
 {
   "name": "Jejak Waktu",
   "short_name": "Jejak Waktu",
-  "description": "Asisten suara Berta, kalender jadwal & kuliah, to-do list tugas, dan timer fokus",
+  "description": "Asisten suara Berta, penanggalan jadwal & kuliah, to-do list tugas, dan timer fokus",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f1f5f9",
+  "background_color": "#ffffff",
   "theme_color": "#0f766e",
   "orientation": "portrait"
 }
