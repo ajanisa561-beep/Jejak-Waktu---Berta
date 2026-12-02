@@ -144,7 +144,7 @@
     }
 
     /* ==========================================
-       PANEL 1: ROOM CHAT BERTA (BG TERANG)
+       PANEL 1: ROOM CHAT BERTA (GEMINI AUDIO AI)
        ========================================== */
     .berta-room-card {
       position: relative;
@@ -166,7 +166,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 11px 14px;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border-bottom: 1px solid #bae6fd;
@@ -206,22 +206,40 @@
       font-weight: 700;
     }
 
+    .berta-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .btn-clear-chat {
       background: #ffffff;
       border: 1px solid #bae6fd;
       color: var(--muted);
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 6px 11px;
+      padding: 6px 9px;
       border-radius: 9px;
       cursor: pointer;
+    }
+
+    .btn-clear-chat.key-ready {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .btn-clear-chat.key-missing {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
     }
 
     /* Area Teks Percakapan */
     .berta-chat-feed {
       flex: 1;
       overflow-y: auto;
-      padding: 12px 12px 154px 12px;
+      padding: 12px 12px 158px 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -241,7 +259,7 @@
 
     .chat-bubble.berta {
       align-self: flex-start;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       color: #0f172a;
       border: 1px solid #bae6fd;
       border-bottom-left-radius: 4px;
@@ -254,12 +272,13 @@
       border-bottom-right-radius: 4px;
     }
 
-    .chat-bubble.interim {
-      align-self: flex-end;
-      background: rgba(2, 132, 199, 0.82);
-      color: #ffffff;
+    .chat-bubble.thinking {
+      align-self: flex-start;
+      background: rgba(240, 249, 255, 0.95);
+      color: #0369a1;
+      border: 1px dashed #7dd3fc;
       font-style: italic;
-      border-bottom-right-radius: 4px;
+      border-bottom-left-radius: 4px;
     }
 
     .chat-sender-tag {
@@ -284,7 +303,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      background: linear-gradient(to top, rgba(255, 255, 255, 0.95) 68%, rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(to top, rgba(255, 255, 255, 0.96) 70%, rgba(255, 255, 255, 0) 100%);
       z-index: 3;
     }
 
@@ -308,21 +327,21 @@
       transform: scale(0.94);
     }
 
-    .berta-mic-btn.speaking {
-      background: #0ea5e9;
-      border-color: #bae6fd;
+    .berta-mic-btn.recording {
+      background: #dc2626;
+      border-color: #fecaca;
+      animation: pulseRec 1.2s infinite;
     }
 
-    .berta-mic-btn.listening {
+    .berta-mic-btn.processing {
       background: #d97706;
       border-color: #fde68a;
-      animation: pulseRing 1.4s infinite;
     }
 
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.5); }
-      70% { box-shadow: 0 0 0 16px rgba(217, 119, 6, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+    @keyframes pulseRec {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { box-shadow: 0 0 0 18px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
 
     .berta-mic-btn svg {
@@ -339,8 +358,8 @@
       font-size: 0.68rem;
       font-weight: 800;
       color: #0f172a;
-      background: rgba(255, 255, 255, 0.94);
-      padding: 2px 10px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 2px 11px;
       border-radius: 999px;
       border: 1px solid #bae6fd;
     }
@@ -843,7 +862,25 @@
       cursor: pointer;
     }
 
-    /* Pop-up Zoom-Out Pomodoro */
+    .sound-test-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-sound-chip {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Pop-up Modal (Pomodoro & API Key) */
     .zoomout-backdrop {
       position: fixed;
       inset: 0;
@@ -864,14 +901,14 @@
 
     .zoomout-modal {
       width: 100%;
-      max-width: 360px;
+      max-width: 370px;
       background: #ffffff;
       border-radius: 20px;
       padding: 18px;
       border: 1px solid #bae6fd;
       box-shadow: 0 22px 48px rgba(15, 23, 42, 0.25);
-      transform: scale(1.16);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scale(1.12);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .zoomout-backdrop.open .zoomout-modal {
@@ -881,15 +918,22 @@
     .zoomout-title {
       font-size: 0.95rem;
       font-weight: 800;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
       color: var(--text);
+    }
+
+    .zoomout-desc {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.45;
     }
 
     .zoomout-actions {
       display: grid;
       grid-template-columns: 1fr 1.5fr;
       gap: 8px;
-      margin-top: 6px;
+      margin-top: 8px;
     }
 
     .btn-cancel-modal {
@@ -1078,12 +1122,12 @@
       <div class="page-dot" id="dot-3"></div>
     </div>
 
-    <!-- SWIPE CONTAINER -->
+    <!-- SWIPE CONTAINER (Navigasi Swipe Horizontal + Klik Bawah) -->
     <div class="swipe-viewport" id="swipeViewport">
       <div class="swipe-track" id="swipeTrack">
 
         <!-- ========================================== -->
-        <!-- PANEL 1: ROOM CHAT BERTA                   -->
+        <!-- PANEL 1: ROOM CHAT BERTA (GOOGLE AI AUDIO) -->
         <!-- ========================================== -->
         <div id="panel-home" class="panel-section">
           <div class="berta-room-card">
@@ -1091,30 +1135,33 @@
               <div class="berta-room-title">
                 <div class="berta-avatar-dot">B</div>
                 <div>
-                  <strong>Berta</strong>
-                  <span id="bertaHeaderStatus">Room Chat Asisten Pribadi</span>
+                  <strong>Berta AI</strong>
+                  <span id="bertaHeaderStatus">Asisten Suara &amp; Jadwal</span>
                 </div>
               </div>
-              <button type="button" class="btn-clear-chat" onclick="resetBertaChat()">Bersihkan</button>
+              <div class="berta-header-actions">
+                <button type="button" class="btn-clear-chat key-missing" id="btnApiKeyStatus" onclick="openGeminiKeyModal()">🔑 API Key</button>
+                <button type="button" class="btn-clear-chat" onclick="resetBertaChat()">Bersihkan</button>
+              </div>
             </div>
 
             <div class="berta-chat-feed" id="bertaChatFeed">
               <div class="chat-bubble berta">
                 <span class="chat-sender-tag">Berta</span>
-                Tekan tombol mikrofon di bawah untuk mulai ngobrol, atau ketik pertanyaanmu langsung di kolom bawah ya!
+                Ketuk tombol mikrofon untuk mulai bicara (ketuk lagi setelah selesai bicara), atau ketik pertanyaanmu di bawah ya!
               </div>
             </div>
 
             <div class="berta-mic-dock">
-              <button type="button" class="berta-mic-btn" id="bertaOrbBtn" onclick="toggleBertaSession()" aria-label="Mikrofon Berta">
-                <svg viewBox="0 0 24 24">
+              <button type="button" class="berta-mic-btn" id="bertaOrbBtn" onclick="toggleBertaVoiceRecord()" aria-label="Rekam Suara Berta">
+                <svg id="bertaMicIcon" viewBox="0 0 24 24">
                   <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
                   <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
                   <line x1="12" y1="19" x2="12" y2="23"/>
                   <line x1="8" y1="23" x2="16" y2="23"/>
                 </svg>
               </button>
-              <span class="berta-mic-hint" id="bertaMicHint">Ketuk mikrofon untuk mulai</span>
+              <span class="berta-mic-hint" id="bertaMicHint">Ketuk mikrofon untuk mulai bicara</span>
 
               <div class="berta-type-row">
                 <input type="text" id="bertaTextInput" placeholder="Atau ketik pertanyaan ke Berta..." onkeydown="if(event.key==='Enter') sendTypedBertaMessage()" />
@@ -1245,7 +1292,7 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- PANEL 4: FOKUS (POMODORO & KERJAIN TUGAS)  -->
+        <!-- PANEL 4: FOKUS (POMODORO + 2 NADA DERING)  -->
         <!-- ========================================== -->
         <div id="panel-focus" class="panel-section">
           <div class="timer-box">
@@ -1284,6 +1331,11 @@
               <button type="button" class="btn-timer-start" id="btnStartPause" onclick="toggleTimer()">Mulai</button>
               <button type="button" class="btn-timer-finish" onclick="finishTimerSession()">Selesai &amp; Catat</button>
             </div>
+
+            <div class="sound-test-row">
+              <button type="button" class="btn-sound-chip" onclick="playBreakBell()">🔔 Tes Dering Istirahat</button>
+              <button type="button" class="btn-sound-chip" onclick="playResumeFocusBell()">⏰ Tes Dering Belajar</button>
+            </div>
           </div>
 
           <div class="card">
@@ -1298,6 +1350,24 @@
           </div>
         </div>
 
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-up Pengaturan Google AI Studio API Key -->
+  <div class="zoomout-backdrop" id="geminiKeyModalBackdrop" onclick="closeGeminiKeyModal(event)">
+    <div class="zoomout-modal" onclick="event.stopPropagation()">
+      <div class="zoomout-title">Google AI Studio API Key</div>
+      <div class="zoomout-desc">
+        Tempel API Key dari <strong>aistudio.google.com</strong> agar Berta dapat mendengar suaramu secara akurat dan membalas obrolan seperti asisten AI sungguhan. Kunci disimpan lokal hanya di perangkat ini.
+      </div>
+      <div class="field">
+        <label>Gemini API Key (AIza...)</label>
+        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." />
+      </div>
+      <div class="zoomout-actions">
+        <button type="button" class="btn-cancel-modal" onclick="closeGeminiKeyModal()">Batal</button>
+        <button type="button" class="btn-primary" onclick="saveGeminiApiKey()">Simpan API Key</button>
       </div>
     </div>
   </div>
@@ -1363,7 +1433,8 @@
       greeting: "./sapaan-berta.mp3"
     };
 
-    const STORAGE_KEY = 'jejak_waktu_nisa_v15';
+    const STORAGE_KEY = 'jejak_waktu_nisa_v16';
+    const GEMINI_KEY_STORAGE = 'jejak_waktu_gemini_api_key';
     const PANEL_NAMES = ['home', 'schedule', 'tasks', 'focus'];
     const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const DAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -1391,13 +1462,12 @@
 
     function loadState() {
       const raw = localStorage.getItem(STORAGE_KEY)
+        || localStorage.getItem('jejak_waktu_nisa_v15')
         || localStorage.getItem('jejak_waktu_nisa_v14')
         || localStorage.getItem('jejak_waktu_nisa_v13')
         || localStorage.getItem('jejak_waktu_nisa_v12')
         || localStorage.getItem('jejak_waktu_nisa_v11')
-        || localStorage.getItem('jejak_waktu_nisa_v10')
-        || localStorage.getItem('jejak_waktu_nisa_v9')
-        || localStorage.getItem('jejak_waktu_nisa_v8');
+        || localStorage.getItem('jejak_waktu_nisa_v10');
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
@@ -1425,6 +1495,7 @@
         document.getElementById('gcalSyncInfo').textContent = state.lastSyncText;
       }
 
+      updateGeminiKeyBadge();
       setFocusMode('pomodoro');
       renderAll();
     }
@@ -1437,11 +1508,666 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2200);
+      setTimeout(() => t.classList.remove('show'), 2400);
     }
 
     function toggleBox(id) {
       document.getElementById(id).classList.toggle('open');
+    }
+
+    /* ==========================================
+       WEB AUDIO: DERING ISTIRAHAT VS MULAI BELAJAR
+       ========================================== */
+    let sharedAudioCtx = null;
+
+    function getAudioContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!sharedAudioCtx) {
+        sharedAudioCtx = new AudioCtx();
+      }
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function playChimeSequence(notes) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      notes.forEach(({ freq, delay, duration, type = 'sine', gainVal = 0.24 }) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now + delay);
+
+        gain.gain.setValueAtTime(0.0001, now + delay);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + delay + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + delay);
+        osc.stop(now + delay + duration + 0.02);
+      });
+    }
+
+    // Dering 1: Waktu Fokus Habis -> Saatnya Istirahat (Nada turun lembut menenangkan)
+    function playBreakBell() {
+      playChimeSequence([
+        { freq: 783.99, delay: 0.00, duration: 0.45, type: 'sine', gainVal: 0.25 }, // G5
+        { freq: 659.25, delay: 0.26, duration: 0.48, type: 'sine', gainVal: 0.25 }, // E5
+        { freq: 523.25, delay: 0.54, duration: 0.75, type: 'sine', gainVal: 0.28 }  // C5
+      ]);
+      if (navigator.vibrate) navigator.vibrate([220, 120, 220]);
+    }
+
+    // Dering 2: Waktu Istirahat Habis -> Saatnya Mulai Belajar Lagi (Nada naik cerah bersemangat)
+    function playResumeFocusBell() {
+      playChimeSequence([
+        { freq: 523.25, delay: 0.00, duration: 0.26, type: 'triangle', gainVal: 0.26 }, // C5
+        { freq: 659.25, delay: 0.18, duration: 0.26, type: 'triangle', gainVal: 0.26 }, // E5
+        { freq: 783.99, delay: 0.36, duration: 0.28, type: 'triangle', gainVal: 0.26 }, // G5
+        { freq: 1046.50, delay: 0.56, duration: 0.65, type: 'triangle', gainVal: 0.30 } // C6
+      ]);
+      if (navigator.vibrate) navigator.vibrate([150, 90, 150, 90, 320]);
+    }
+
+    /* ==========================================
+       GOOGLE AI STUDIO (GEMINI) API KEY & KONTEKS
+       ========================================== */
+    function getGeminiApiKey() {
+      return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+    }
+
+    function updateGeminiKeyBadge() {
+      const btn = document.getElementById('btnApiKeyStatus');
+      if (!btn) return;
+      if (getGeminiApiKey()) {
+        btn.textContent = '🔑 AI Aktif';
+        btn.classList.remove('key-missing');
+        btn.classList.add('key-ready');
+      } else {
+        btn.textContent = '🔑 Isi API Key';
+        btn.classList.remove('key-ready');
+        btn.classList.add('key-missing');
+      }
+    }
+
+    function openGeminiKeyModal() {
+      document.getElementById('geminiApiKeyInput').value = getGeminiApiKey();
+      document.getElementById('geminiKeyModalBackdrop').classList.add('open');
+    }
+
+    function closeGeminiKeyModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('geminiKeyModalBackdrop').classList.remove('open');
+    }
+
+    function saveGeminiApiKey() {
+      const val = (document.getElementById('geminiApiKeyInput').value || '').trim();
+      localStorage.setItem(GEMINI_KEY_STORAGE, val);
+      updateGeminiKeyBadge();
+      document.getElementById('geminiKeyModalBackdrop').classList.remove('open');
+      showToast(val ? 'Gemini API Key tersimpan!' : 'API Key dikosongkan');
+    }
+
+    function buildPersonalContextForGemini() {
+      const now = new Date();
+      const todayIso = getLocalDateISO(now);
+      const todayDayName = DAY_NAMES[now.getDay()];
+
+      const tm = new Date(now);
+      tm.setDate(tm.getDate() + 1);
+      const tomorrowIso = getLocalDateISO(tm);
+      const tomorrowDayName = DAY_NAMES[tm.getDay()];
+
+      const kuliahStr = state.kuliahSchedules.length
+        ? state.kuliahSchedules.map(k =>
+            `- Hari ${DAY_NAMES[Number(k.day)]}: ${k.title}, Jam ${k.time}, Ruang: ${k.room || 'belum dicatat'}`
+          ).join('\n')
+        : '- Belum ada data jadwal kuliah.';
+
+      const upcomingCal = state.calendarEvents
+        .filter(ev => ev.date >= todayIso)
+        .slice(0, 25);
+      const calStr = upcomingCal.length
+        ? upcomingCal.map(ev =>
+            `- Tanggal ${ev.date}: ${ev.title}, Jam ${ev.time}, Lokasi: ${ev.room || '-'}`
+          ).join('\n')
+        : '- Belum ada agenda kalender mendatang.';
+
+      const todoStr = state.todos.length
+        ? state.todos.map(t =>
+            `- [${t.done ? 'SELESAI' : 'BELUM SELESAI'}] ${t.title} (${t.category}), Deadline: ${t.deadline || 'tanpa deadline'}`
+          ).join('\n')
+        : '- Belum ada tugas di to-do list.';
+
+      return `Kamu adalah Berta, asisten AI pribadi milik Nisa di aplikasi "Jejak Waktu".
+Gunakan bahasa Indonesia yang ramah, hangat, ringkas, jelas, dan natural. Jawab dalam bentuk teks biasa tanpa markdown berlebihan.
+
+Informasi waktu saat ini:
+- Hari ini: ${todayDayName}, ${todayIso}
+- Besok: ${tomorrowDayName}, ${tomorrowIso}
+
+Data Jadwal Kuliah Tetap Nisa:
+${kuliahStr}
+
+Data Agenda Kalender (Google Calendar):
+${calStr}
+
+Data To-Do List & Deadline Tugas Nisa:
+${todoStr}`;
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const dataUrl = reader.result || '';
+          const base64Part = String(dataUrl).split(',')[1] || '';
+          resolve(base64Part);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function callGeminiWithAudio(audioBlob) {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        openGeminiKeyModal();
+        throw new Error('NO_API_KEY');
+      }
+
+      const base64Audio = await blobToBase64(audioBlob);
+      const rawMime = (audioBlob.type || 'audio/webm').split(';')[0];
+      const systemContext = buildPersonalContextForGemini();
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const payload = {
+        systemInstruction: {
+          parts: [{ text: systemContext }]
+        },
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                inlineData: {
+                  mimeType: rawMime,
+                  data: base64Audio
+                }
+              },
+              {
+                text: 'Dengarkan rekaman suara Nisa ini dengan seksama. Tuliskan transkrip persis apa yang diucapkan Nisa, lalu berikan jawaban Berta. Wajib balas HANYA dalam format JSON valid: {"transcript": "ucapan Nisa", "reply": "jawaban Berta"}'
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.4
+        }
+      };
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        const msg = errData?.error?.message || `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
+
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      const parsed = JSON.parse(rawText);
+      return {
+        transcript: (parsed.transcript || '').trim(),
+        reply: (parsed.reply || '').trim()
+      };
+    }
+
+    async function callGeminiWithText(userText) {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) return null;
+
+      const systemContext = buildPersonalContextForGemini();
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const payload = {
+        systemInstruction: {
+          parts: [{ text: systemContext }]
+        },
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: userText }]
+          }
+        ],
+        generationConfig: {
+          temperature: 0.5
+        }
+      };
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) return null;
+      const data = await res.json();
+      return (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+    }
+
+    /* ==========================================
+       BERTA: REKAM SUARA INTERAKTIF (MEDIA RECORDER)
+       ========================================== */
+    let isRecordingVoice = false;
+    let isProcessingVoice = false;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let activeMicStream = null;
+    let customAudioPlayer = null;
+    let thinkingBubbleEl = null;
+    let hasGreetedThisSession = false;
+
+    function scrollChatToBottom() {
+      const feed = document.getElementById('bertaChatFeed');
+      if (feed) feed.scrollTop = feed.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return (str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function appendChatBubble(sender, text) {
+      removeThinkingBubble();
+      const feed = document.getElementById('bertaChatFeed');
+      const div = document.createElement('div');
+      div.className = `chat-bubble ${sender === 'user' ? 'user' : 'berta'}`;
+      const label = sender === 'user' ? 'Nisa' : 'Berta';
+      div.innerHTML = `<span class="chat-sender-tag">${label}</span>${escapeHtml(text)}`;
+      feed.appendChild(div);
+      scrollChatToBottom();
+    }
+
+    function showThinkingBubble(labelText) {
+      const feed = document.getElementById('bertaChatFeed');
+      if (!thinkingBubbleEl) {
+        thinkingBubbleEl = document.createElement('div');
+        thinkingBubbleEl.className = 'chat-bubble thinking';
+        feed.appendChild(thinkingBubbleEl);
+      }
+      thinkingBubbleEl.innerHTML = `<span class="chat-sender-tag">Berta</span>${escapeHtml(labelText)}`;
+      scrollChatToBottom();
+    }
+
+    function removeThinkingBubble() {
+      if (thinkingBubbleEl && thinkingBubbleEl.parentNode) {
+        thinkingBubbleEl.parentNode.removeChild(thinkingBubbleEl);
+      }
+      thinkingBubbleEl = null;
+    }
+
+    function resetBertaChat() {
+      hasGreetedThisSession = false;
+      const feed = document.getElementById('bertaChatFeed');
+      feed.innerHTML = `
+        <div class="chat-bubble berta">
+          <span class="chat-sender-tag">Berta</span>
+          Room chat dibersihkan. Ketuk mikrofon untuk mulai bicara atau ketik pertanyaanmu di bawah ya!
+        </div>
+      `;
+    }
+
+    function setMicButtonVisual(mode, hintText) {
+      const btn = document.getElementById('bertaOrbBtn');
+      const hint = document.getElementById('bertaMicHint');
+      const hdr = document.getElementById('bertaHeaderStatus');
+      const icon = document.getElementById('bertaMicIcon');
+
+      btn.classList.remove('recording', 'processing');
+
+      if (mode === 'recording') {
+        btn.classList.add('recording');
+        hint.textContent = hintText || 'Sedang merekam... Ketuk lagi untuk kirim';
+        hdr.textContent = 'Merekam Suara Nisa...';
+        icon.innerHTML = `<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>`;
+      } else if (mode === 'processing') {
+        btn.classList.add('processing');
+        hint.textContent = hintText || 'Berta sedang mendengarkan rekamanmu...';
+        hdr.textContent = 'Memproses Suara dengan Gemini AI...';
+        icon.innerHTML = `<circle cx="12" cy="12" r="9" stroke-dasharray="18 10"/>`;
+      } else {
+        hint.textContent = hintText || 'Ketuk mikrofon untuk mulai bicara';
+        hdr.textContent = 'Asisten Suara & Jadwal';
+        icon.innerHTML = `
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8" y1="23" x2="16" y2="23"/>
+        `;
+      }
+    }
+
+    async function beginActualMicRecording() {
+      try {
+        activeMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+
+        const mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+        let chosenMime = '';
+        for (const m of mimeCandidates) {
+          if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) {
+            chosenMime = m;
+            break;
+          }
+        }
+
+        mediaRecorder = chosenMime
+          ? new MediaRecorder(activeMicStream, { mimeType: chosenMime })
+          : new MediaRecorder(activeMicStream);
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) {
+            audioChunks.push(ev.data);
+          }
+        };
+
+        mediaRecorder.onstop = async () => {
+          if (activeMicStream) {
+            activeMicStream.getTracks().forEach(t => t.stop());
+            activeMicStream = null;
+          }
+
+          const blobType = mediaRecorder.mimeType || 'audio/webm';
+          const audioBlob = new Blob(audioChunks, { type: blobType });
+          audioChunks = [];
+
+          if (audioBlob.size < 800) {
+            isProcessingVoice = false;
+            setMicButtonVisual('idle', 'Rekaman terlalu singkat, coba ulangi');
+            return;
+          }
+
+          isProcessingVoice = true;
+          setMicButtonVisual('processing', 'Mengirim suara ke Berta AI...');
+          showThinkingBubble('Berta sedang mendengarkan & memproses suaramu...');
+
+          try {
+            const result = await callGeminiWithAudio(audioBlob);
+            removeThinkingBubble();
+
+            if (result.transcript) {
+              appendChatBubble('user', result.transcript);
+            } else {
+              appendChatBubble('user', '(Pesan suara terkirim)');
+            }
+
+            const finalReply = result.reply || 'Maaf Nisa, suaranya kurang terdengar jelas. Bisa diulangi sebentar?';
+            appendChatBubble('berta', finalReply);
+          } catch (err) {
+            removeThinkingBubble();
+            if (err && err.message === 'NO_API_KEY') {
+              appendChatBubble('berta', 'Masukkan Gemini API Key dari Google AI Studio terlebih dahulu di tombol 🔑 API Key pojok kanan atas ya!');
+            } else {
+              appendChatBubble('berta', `Gagal memproses suara (${err.message || 'cek koneksi / API Key'}).`);
+            }
+          } finally {
+            isProcessingVoice = false;
+            setMicButtonVisual('idle');
+          }
+        };
+
+        mediaRecorder.start();
+        isRecordingVoice = true;
+        setMicButtonVisual('recording', 'Silakan bicara... Ketuk tombol merah jika selesai');
+      } catch (err) {
+        isRecordingVoice = false;
+        setMicButtonVisual('idle', 'Izin mikrofon ditolak browser');
+        appendChatBubble('berta', 'Akses mikrofon ditolak oleh browser. Pastikan izin mikrofon diaktifkan di pengaturan situs ya.');
+      }
+    }
+
+    function toggleBertaVoiceRecord() {
+      if (isProcessingVoice) return;
+
+      // Jika sedang merekam -> STOP & kirim ke Gemini
+      if (isRecordingVoice && mediaRecorder) {
+        isRecordingVoice = false;
+        setMicButtonVisual('processing', 'Menyelesaikan rekaman...');
+        try {
+          mediaRecorder.stop();
+        } catch (e) {
+          isProcessingVoice = false;
+          setMicButtonVisual('idle');
+        }
+        return;
+      }
+
+      // Cek API Key sebelum merekam
+      if (!getGeminiApiKey()) {
+        openGeminiKeyModal();
+        showToast('Isi Gemini API Key dulu ya');
+        return;
+      }
+
+      // Sapaan pembuka sekali di awal sesi percakapan
+      if (!hasGreetedThisSession) {
+        hasGreetedThisSession = true;
+        appendChatBubble('berta', 'Hey Nisa, how are you? What can I do for you?');
+        const greetingUrl = (CUSTOM_BERTA_AUDIO.greeting || '').trim();
+        if (greetingUrl) {
+          setMicButtonVisual('processing', 'Berta menyapa...');
+          try {
+            if (customAudioPlayer) {
+              customAudioPlayer.pause();
+              customAudioPlayer.currentTime = 0;
+            }
+            customAudioPlayer = new Audio(greetingUrl);
+            let started = false;
+            const startAfterGreeting = () => {
+              if (started) return;
+              started = true;
+              setTimeout(() => beginActualMicRecording(), 250);
+            };
+            customAudioPlayer.onended = startAfterGreeting;
+            customAudioPlayer.onerror = startAfterGreeting;
+            customAudioPlayer.play().catch(startAfterGreeting);
+            setTimeout(startAfterGreeting, 4500);
+            return;
+          } catch (e) {}
+        }
+      }
+
+      beginActualMicRecording();
+    }
+
+    async function sendTypedBertaMessage() {
+      const inp = document.getElementById('bertaTextInput');
+      const text = (inp.value || '').trim();
+      if (!text) return;
+      inp.value = '';
+      appendChatBubble('user', text);
+
+      if (getGeminiApiKey() && navigator.onLine) {
+        showThinkingBubble('Berta sedang mengetik...');
+        const aiReply = await callGeminiWithText(text);
+        if (aiReply) {
+          appendChatBubble('berta', aiReply);
+          return;
+        }
+      }
+
+      const fallbackReply = buildLocalBertaReplyText(text);
+      setTimeout(() => appendChatBubble('berta', fallbackReply), 160);
+    }
+
+    function getAgendasForIsoDate(isoStr) {
+      const dt = new Date(`${isoStr}T00:00:00`);
+      const dayIdx = dt.getDay();
+
+      const kuliah = state.kuliahSchedules
+        .filter(k => Number(k.day) === dayIdx)
+        .map(k => ({
+          title: `${k.title} (Kuliah)`,
+          detail: `Jam ${k.time}${k.room ? ' • Ruang ' + k.room : ''}`,
+          kindClass: ''
+        }));
+
+      const gcal = state.calendarEvents
+        .filter(ev => ev.date === isoStr)
+        .map(ev => ({
+          title: ev.title,
+          detail: `Jam ${ev.time}${ev.room ? ' • ' + ev.room : ''}`,
+          kindClass: 'cal-type'
+        }));
+
+      const tugas = state.todos
+        .filter(t => t.deadline === isoStr)
+        .map(t => ({
+          title: `${t.done ? '✓ ' : ''}${t.title}`,
+          detail: `Deadline (${t.category === 'organisasi' ? 'Organisasi' : 'Kuliah'})`,
+          kindClass: t.category === 'organisasi' ? 'org-type' : ''
+        }));
+
+      return [...kuliah, ...gcal, ...tugas];
+    }
+
+    function formatNaturalDate(isoStr) {
+      if (!isoStr) return 'belum ditentukan tanggalnya di daftar tugas';
+      const d = new Date(`${isoStr}T00:00:00`);
+      return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+
+    function buildLocalBertaReplyText(spokenText) {
+      const q = (spokenText || '').toLowerCase().trim();
+      if (q.includes('siapa kamu') || q.includes('kamu siapa')) {
+        return 'Aku Berta, asisten pribadi kamu di aplikasi Jejak Waktu yang siap bantu cek jadwal kuliah, agenda kalender, ruangan kelas, dan deadline tugasmu!';
+      }
+      if (q.includes('tugas') || q.includes('deadline')) {
+        const pending = state.todos.filter(t => !t.done);
+        if (!state.todos.length) return 'Belum ada tugas yang tercatat di Jejak Waktu.';
+        if (!pending.length) return `Semua ${state.todos.length} tugas di Jejak Waktu sudah selesai!`;
+        return `Ada ${pending.length} tugas belum selesai: ${pending.map(t => `${t.title} (${formatNaturalDate(t.deadline)})`).join(', ')}.`;
+      }
+      if (q.includes('besok')) {
+        const tm = new Date();
+        tm.setDate(tm.getDate() + 1);
+        const items = getAgendasForIsoDate(getLocalDateISO(tm));
+        return items.length
+          ? `Besok kamu ada: ${items.map(i => `${i.title} (${i.detail})`).join('; ')}.`
+          : 'Besok belum ada kegiatan yang tercatat di Jejak Waktu.';
+      }
+      const todayItems = getAgendasForIsoDate(getLocalDateISO(new Date()));
+      return todayItems.length
+        ? `Hari ini kamu ada: ${todayItems.map(i => `${i.title} (${i.detail})`).join('; ')}.`
+        : 'Hari ini belum ada kegiatan atau jadwal yang tercatat di Jejak Waktu.';
+    }
+
+    /* ==========================================
+       NAVIGASI GANDA: KLIK BAWAH + SWIPE HORIZONTAL
+       ========================================== */
+    function goToPageIndex(index, scrollTop = true) {
+      const clamped = Math.max(0, Math.min(PANEL_NAMES.length - 1, index));
+      currentPageIndex = clamped;
+
+      const track = document.getElementById('swipeTrack');
+      track.classList.remove('dragging');
+      track.style.transform = `translate3d(-${clamped * 25}%, 0, 0)`;
+
+      const indicator = document.getElementById('navIndicator');
+      indicator.style.transform = `translate3d(${clamped * 100}%, 0, 0)`;
+
+      PANEL_NAMES.forEach((name, idx) => {
+        document.getElementById('nav-' + name).classList.toggle('active', idx === clamped);
+        document.getElementById('dot-' + idx).classList.toggle('active', idx === clamped);
+      });
+
+      if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function initHorizontalSwipe() {
+      const viewport = document.getElementById('swipeViewport');
+      const track = document.getElementById('swipeTrack');
+
+      let startX = 0, startY = 0, currentX = 0;
+      let isDragging = false, isHorizontalLock = null, startTime = 0;
+
+      viewport.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        const tag = e.target.tagName;
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        currentX = startX;
+        isDragging = true;
+        isHorizontalLock = null;
+        startTime = Date.now();
+      }, { passive: true });
+
+      viewport.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        const x = e.touches[0].clientX;
+        const y = e.touches[0].clientY;
+        const dx = x - startX;
+        const dy = y - startY;
+
+        if (isHorizontalLock === null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+          isHorizontalLock = Math.abs(dx) > Math.abs(dy) * 1.08;
+          if (isHorizontalLock) track.classList.add('dragging');
+        }
+
+        if (isHorizontalLock) {
+          e.preventDefault();
+          currentX = x;
+          const w = viewport.offsetWidth || window.innerWidth;
+          let adjDx = dx;
+          if ((currentPageIndex === 0 && dx > 0) || (currentPageIndex === PANEL_NAMES.length - 1 && dx < 0)) {
+            adjDx = dx * 0.25;
+          }
+          const basePct = -currentPageIndex * 25;
+          const dragPct = (adjDx / w) * 25;
+          track.style.transform = `translate3d(${basePct + dragPct}%, 0, 0)`;
+        }
+      }, { passive: false });
+
+      function endDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+        track.classList.remove('dragging');
+        if (!isHorizontalLock) return;
+
+        const dx = currentX - startX;
+        const elapsed = Math.max(1, Date.now() - startTime);
+        const velocity = Math.abs(dx) / elapsed;
+        const w = viewport.offsetWidth || window.innerWidth;
+        const isSwipe = Math.abs(dx) > w * 0.15 || (velocity > 0.25 && Math.abs(dx) > 35);
+
+        if (isSwipe && dx < 0 && currentPageIndex < PANEL_NAMES.length - 1) {
+          goToPageIndex(currentPageIndex + 1, true);
+        } else if (isSwipe && dx > 0 && currentPageIndex > 0) {
+          goToPageIndex(currentPageIndex - 1, true);
+        } else {
+          goToPageIndex(currentPageIndex, false);
+        }
+      }
+
+      viewport.addEventListener('touchend', endDrag, { passive: true });
+      viewport.addEventListener('touchcancel', endDrag, { passive: true });
     }
 
     /* ==========================================
@@ -1501,489 +2227,6 @@
           btn.textContent = '↻ Sync GCal';
         }
       }
-    }
-
-    /* ==========================================
-       NAVIGASI & SWIPE HORIZONTAL 4 PANEL
-       ========================================== */
-    function goToPageIndex(index, scrollTop = true) {
-      const clamped = Math.max(0, Math.min(PANEL_NAMES.length - 1, index));
-      currentPageIndex = clamped;
-
-      const track = document.getElementById('swipeTrack');
-      track.classList.remove('dragging');
-      track.style.transform = `translate3d(-${clamped * 25}%, 0, 0)`;
-
-      const indicator = document.getElementById('navIndicator');
-      indicator.style.transform = `translate3d(${clamped * 100}%, 0, 0)`;
-
-      PANEL_NAMES.forEach((name, idx) => {
-        document.getElementById('nav-' + name).classList.toggle('active', idx === clamped);
-        document.getElementById('dot-' + idx).classList.toggle('active', idx === clamped);
-      });
-
-      if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function initHorizontalSwipe() {
-      const viewport = document.getElementById('swipeViewport');
-      const track = document.getElementById('swipeTrack');
-
-      let startX = 0, startY = 0, currentX = 0;
-      let isDragging = false, isHorizontalLock = null, startTime = 0;
-
-      viewport.addEventListener('touchstart', (e) => {
-        if (e.touches.length !== 1) return;
-        const tag = e.target.tagName;
-        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
-
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        currentX = startX;
-        isDragging = true;
-        isHorizontalLock = null;
-        startTime = Date.now();
-      }, { passive: true });
-
-      viewport.addEventListener('touchmove', (e) => {
-        if (!isDragging) return;
-        const x = e.touches[0].clientX;
-        const y = e.touches[0].clientY;
-        const dx = x - startX;
-        const dy = y - startY;
-
-        if (isHorizontalLock === null && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
-          isHorizontalLock = Math.abs(dx) > Math.abs(dy) * 1.1;
-          if (isHorizontalLock) track.classList.add('dragging');
-        }
-
-        if (isHorizontalLock) {
-          e.preventDefault();
-          currentX = x;
-          const w = viewport.offsetWidth || window.innerWidth;
-          let adjDx = dx;
-          if ((currentPageIndex === 0 && dx > 0) || (currentPageIndex === PANEL_NAMES.length - 1 && dx < 0)) {
-            adjDx = dx * 0.25;
-          }
-          const basePct = -currentPageIndex * 25;
-          const dragPct = (adjDx / w) * 25;
-          track.style.transform = `translate3d(${basePct + dragPct}%, 0, 0)`;
-        }
-      }, { passive: false });
-
-      function endDrag() {
-        if (!isDragging) return;
-        isDragging = false;
-        track.classList.remove('dragging');
-        if (!isHorizontalLock) return;
-
-        const dx = currentX - startX;
-        const elapsed = Math.max(1, Date.now() - startTime);
-        const velocity = Math.abs(dx) / elapsed;
-        const w = viewport.offsetWidth || window.innerWidth;
-        const isSwipe = Math.abs(dx) > w * 0.16 || (velocity > 0.28 && Math.abs(dx) > 38);
-
-        if (isSwipe && dx < 0 && currentPageIndex < PANEL_NAMES.length - 1) {
-          goToPageIndex(currentPageIndex + 1, true);
-        } else if (isSwipe && dx > 0 && currentPageIndex > 0) {
-          goToPageIndex(currentPageIndex - 1, true);
-        } else {
-          goToPageIndex(currentPageIndex, false);
-        }
-      }
-
-      viewport.addEventListener('touchend', endDrag, { passive: true });
-      viewport.addEventListener('touchcancel', endDrag, { passive: true });
-    }
-
-    /* ==========================================
-       BERTA: SAPAAN MP3 PEMBUKA + BALASAN TEKS
-       ========================================== */
-    let bertaActive = false;
-    let bertaPhase = 'idle'; // 'idle' | 'greeting' | 'listening'
-    let recognition = null;
-    let customAudioPlayer = null;
-    let interimBubbleEl = null;
-
-    function scrollChatToBottom() {
-      const feed = document.getElementById('bertaChatFeed');
-      if (feed) feed.scrollTop = feed.scrollHeight;
-    }
-
-    function escapeHtml(str) {
-      return (str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
-
-    function appendChatBubble(sender, text) {
-      removeInterimBubble();
-      const feed = document.getElementById('bertaChatFeed');
-      const div = document.createElement('div');
-      div.className = `chat-bubble ${sender === 'user' ? 'user' : 'berta'}`;
-      const label = sender === 'user' ? 'Nisa' : 'Berta';
-      div.innerHTML = `<span class="chat-sender-tag">${label}</span>${escapeHtml(text)}`;
-      feed.appendChild(div);
-      scrollChatToBottom();
-    }
-
-    function updateInterimBubble(text) {
-      const feed = document.getElementById('bertaChatFeed');
-      if (!interimBubbleEl) {
-        interimBubbleEl = document.createElement('div');
-        interimBubbleEl.className = 'chat-bubble interim';
-        feed.appendChild(interimBubbleEl);
-      }
-      interimBubbleEl.innerHTML = `<span class="chat-sender-tag">Nisa (mendengarkan...)</span>${escapeHtml(text)}`;
-      scrollChatToBottom();
-    }
-
-    function removeInterimBubble() {
-      if (interimBubbleEl && interimBubbleEl.parentNode) {
-        interimBubbleEl.parentNode.removeChild(interimBubbleEl);
-      }
-      interimBubbleEl = null;
-    }
-
-    function resetBertaChat() {
-      const feed = document.getElementById('bertaChatFeed');
-      feed.innerHTML = `
-        <div class="chat-bubble berta">
-          <span class="chat-sender-tag">Berta</span>
-          Room chat dibersihkan. Ketuk mikrofon atau ketik pertanyaanmu di bawah ya!
-        </div>
-      `;
-    }
-
-    function setBertaUI(phase, hintText) {
-      bertaPhase = phase;
-      const btn = document.getElementById('bertaOrbBtn');
-      const hint = document.getElementById('bertaMicHint');
-      const hdr = document.getElementById('bertaHeaderStatus');
-
-      btn.classList.remove('speaking', 'listening');
-      if (phase === 'greeting') {
-        btn.classList.add('speaking');
-        hint.textContent = hintText || 'Berta menyapa...';
-        hdr.textContent = 'Berta Menyapa...';
-      } else if (phase === 'listening') {
-        btn.classList.add('listening');
-        hint.textContent = hintText || 'Silakan bicara sekarang...';
-        hdr.textContent = 'Mendengarkan Suaramu...';
-      } else {
-        hint.textContent = hintText || 'Ketuk mikrofon untuk mulai';
-        hdr.textContent = 'Room Chat Asisten Pribadi';
-      }
-    }
-
-    function handleUserQuestionText(questionText) {
-      const cleanQ = (questionText || '').trim();
-      if (!cleanQ) return;
-      appendChatBubble('user', cleanQ);
-      const reply = buildBertaReplyText(cleanQ);
-      setTimeout(() => {
-        appendChatBubble('berta', reply);
-      }, 160);
-    }
-
-    function sendTypedBertaMessage() {
-      const inp = document.getElementById('bertaTextInput');
-      const text = (inp.value || '').trim();
-      if (!text) return;
-      inp.value = '';
-      handleUserQuestionText(text);
-    }
-
-    function startSingleSentenceListen() {
-      if (!bertaActive) return;
-
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        bertaActive = false;
-        setBertaUI('idle', 'Browser tidak mendukung input suara');
-        appendChatBubble('berta', 'Browser HP ini belum mendukung input suara langsung. Gunakan kolom ketik di bawah ya!');
-        return;
-      }
-
-      if (recognition) {
-        try { recognition.abort(); } catch (e) {}
-        recognition = null;
-      }
-
-      let committed = false;
-      let latestHeardText = '';
-
-      const rec = new SpeechRec();
-      rec.lang = 'id-ID';
-      rec.interimResults = true;
-      rec.continuous = false;
-      rec.maxAlternatives = 1;
-      recognition = rec;
-
-      rec.onstart = () => {
-        if (bertaActive) setBertaUI('listening', 'Mikrofon aktif! Silakan bicara...');
-      };
-
-      rec.onresult = (event) => {
-        if (!bertaActive) return;
-        let interimStr = '';
-        let finalStr = '';
-
-        for (let i = 0; i < event.results.length; i++) {
-          const r = event.results[i];
-          if (r.isFinal) {
-            finalStr += r[0].transcript;
-          } else {
-            interimStr += r[0].transcript;
-          }
-        }
-
-        const currentPhrase = (finalStr || interimStr).trim();
-        if (currentPhrase) {
-          latestHeardText = currentPhrase;
-          updateInterimBubble(currentPhrase);
-        }
-
-        if (finalStr.trim() && !committed) {
-          committed = true;
-          handleUserQuestionText(finalStr.trim());
-        }
-      };
-
-      rec.onerror = (err) => {
-        const code = err && err.error ? err.error : '';
-        if (code === 'not-allowed' || code === 'service-not-allowed') {
-          committed = true;
-          bertaActive = false;
-          removeInterimBubble();
-          setBertaUI('idle', 'Izin mikrofon ditolak');
-          appendChatBubble('berta', 'Izin mikrofon ditolak browser. Aktifkan izin mikrofon di pengaturan situs atau gunakan kolom ketik di bawah.');
-        }
-      };
-
-      rec.onend = () => {
-        removeInterimBubble();
-        // Kunci perbaikan Android: jika sesi berakhir sebelum isFinal, pakai interim terakhir
-        if (!committed && latestHeardText.trim()) {
-          committed = true;
-          handleUserQuestionText(latestHeardText.trim());
-        }
-
-        if (bertaActive) {
-          setTimeout(() => {
-            if (bertaActive) startSingleSentenceListen();
-          }, 260);
-        } else {
-          setBertaUI('idle');
-        }
-      };
-
-      setBertaUI('listening', 'Silakan bicara sekarang...');
-      try {
-        rec.start();
-      } catch (e) {}
-    }
-
-    function toggleBertaSession() {
-      if (bertaActive) {
-        bertaActive = false;
-        removeInterimBubble();
-        setBertaUI('idle');
-        if (recognition) {
-          try { recognition.abort(); } catch (e) {}
-          recognition = null;
-        }
-        if (customAudioPlayer) {
-          try { customAudioPlayer.pause(); customAudioPlayer.currentTime = 0; } catch (e) {}
-        }
-        return;
-      }
-
-      bertaActive = true;
-      setBertaUI('greeting', 'Berta menyapa...');
-      appendChatBubble('berta', 'Hey Nisa, how are you? What can I do for you?');
-
-      const greetingUrl = (CUSTOM_BERTA_AUDIO.greeting || '').trim();
-      if (!greetingUrl) {
-        startSingleSentenceListen();
-        return;
-      }
-
-      try {
-        if (customAudioPlayer) {
-          customAudioPlayer.pause();
-          customAudioPlayer.currentTime = 0;
-        }
-        customAudioPlayer = new Audio(greetingUrl);
-        let movedToListen = false;
-        const afterGreetingAudio = () => {
-          if (movedToListen) return;
-          movedToListen = true;
-          // Jeda 350ms agar Android melepas saluran speaker sebelum menyalakan mikrofon
-          setTimeout(() => {
-            if (bertaActive) startSingleSentenceListen();
-          }, 350);
-        };
-
-        customAudioPlayer.onended = afterGreetingAudio;
-        customAudioPlayer.onerror = afterGreetingAudio;
-        customAudioPlayer.play().catch(afterGreetingAudio);
-
-        setTimeout(afterGreetingAudio, 4800);
-      } catch (e) {
-        startSingleSentenceListen();
-      }
-    }
-
-    function getAgendasForIsoDate(isoStr) {
-      const dt = new Date(`${isoStr}T00:00:00`);
-      const dayIdx = dt.getDay();
-
-      const kuliah = state.kuliahSchedules
-        .filter(k => Number(k.day) === dayIdx)
-        .map(k => ({
-          title: `${k.title} (Kuliah)`,
-          detail: `Jam ${k.time}${k.room ? ' • Ruang ' + k.room : ''}`,
-          kindClass: ''
-        }));
-
-      const gcal = state.calendarEvents
-        .filter(ev => ev.date === isoStr)
-        .map(ev => ({
-          title: ev.title,
-          detail: `Jam ${ev.time}${ev.room ? ' • ' + ev.room : ''}`,
-          kindClass: 'cal-type'
-        }));
-
-      const tugas = state.todos
-        .filter(t => t.deadline === isoStr)
-        .map(t => ({
-          title: `${t.done ? '✓ ' : ''}${t.title}`,
-          detail: `Deadline (${t.category === 'organisasi' ? 'Organisasi' : 'Kuliah'})`,
-          kindClass: t.category === 'organisasi' ? 'org-type' : ''
-        }));
-
-      return [...kuliah, ...gcal, ...tugas];
-    }
-
-    function formatNaturalDate(isoStr) {
-      if (!isoStr) return 'belum ditentukan tanggalnya di daftar tugas';
-      const d = new Date(`${isoStr}T00:00:00`);
-      return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
-    }
-
-    function extractKeywords(questionText) {
-      const stopWords = [
-        'berta', 'hari', 'ini', 'besok', 'lusa', 'aku', 'ada', 'kegiatan', 'apa',
-        'sih', 'ya', 'itu', 'kira-kira', 'kira', 'tugasnya', 'tugas', 'dikumpulkan',
-        'kumpul', 'kapan', 'kelas', 'ada', 'di', 'ruangan', 'mana', 'ruang', 'jam',
-        'berapa', 'jadwal', 'kuliah', 'dong', 'nih', 'kak', 'yang', 'untuk', 'dan',
-        'manakah', 'kelasku', 'dimana', 'tuh'
-      ];
-      return (questionText || '')
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .split(/\s+/)
-        .filter(w => w.length > 1 && !stopWords.includes(w));
-    }
-
-    function buildBertaReplyText(spokenText) {
-      const q = (spokenText || '').toLowerCase().trim();
-      if (!q) return 'Bisa diulangi pertanyaannya, Nisa?';
-
-      // ============================================================
-      // 1. PERCAKAPAN UMUM (TAMBAHKAN VARIASI CHAT BARU DI SINI)
-      // ============================================================
-      if (q.includes('siapa kamu') || q.includes('kamu siapa') || q.includes('kenalan')) {
-        return 'Aku Berta, asisten pribadi kamu di aplikasi Jejak Waktu yang siap bantu cek jadwal kuliah, agenda kalender, ruangan kelas, dan deadline tugasmu!';
-      }
-      if (q.includes('dengar suaraku') || q.includes('kedengaran') || q.includes('tes suara') || q.includes('halo berta') || q === 'halo' || q === 'hai') {
-        return 'Kedengaran jelas banget, Nisa! Mau tanya jadwal hari ini, ruangan kelas, atau daftar tugas?';
-      }
-      if (q.includes('apa kabar') || q.includes('gimana kabarnya')) {
-        return 'Aku selalu siap sedia bantu kamu, Nisa! Kamu sendiri gimana kuliah atau kegiatannya hari ini?';
-      }
-      if (q.includes('bisa apa') || q.includes('fitur') || q.includes('bantu apa')) {
-        return 'Kamu bisa tanya jadwal kegiatan hari ini atau besok, lokasi ruangan mata kuliah, sampai kapan deadline tugas-tugasmu dikumpulkan.';
-      }
-      if (q.includes('makasih') || q.includes('terima kasih') || q.includes('thanks')) {
-        return 'Sama-sama Nisa! Semangat terus ya kuliah dan tugasnya.';
-      }
-
-      const keywords = extractKeywords(q);
-
-      // 2. PERTANYAAN RUANGAN / LOKASI KELAS
-      if (q.includes('ruangan') || q.includes('ruang') || q.includes('tempat') || q.includes('lokasi') || q.includes('mana') || q.includes('kelasku')) {
-        const matchedKuliah = state.kuliahSchedules.filter(k =>
-          keywords.some(w => (k.title || '').toLowerCase().includes(w))
-        );
-        if (matchedKuliah.length > 0) {
-          return matchedKuliah.map(k => {
-            const hari = DAY_NAMES[Number(k.day)] || '';
-            return k.room
-              ? `Kelas ${k.title} (${hari}, jam ${k.time}) berada di ruang ${k.room}.`
-              : `Kelas ${k.title} (${hari}, jam ${k.time}) belum memiliki catatan ruangan di Jadwal Kuliah.`;
-          }).join(' ');
-        }
-
-        const matchedCal = state.calendarEvents.filter(ev =>
-          keywords.some(w => (ev.title || '').toLowerCase().includes(w))
-        );
-        if (matchedCal.length > 0) {
-          return matchedCal.map(ev =>
-            ev.room
-              ? `${ev.title} (${formatNaturalDate(ev.date)}) bertempat di ${ev.room}.`
-              : `${ev.title} (${formatNaturalDate(ev.date)}) belum memiliki catatan lokasi.`
-          ).join(' ');
-        }
-      }
-
-      // 3. PERTANYAAN DEADLINE TUGAS SPESIFIK
-      const matchedTodos = state.todos.filter(t =>
-        keywords.some(w => (t.title || '').toLowerCase().includes(w))
-      );
-      if (matchedTodos.length > 0) {
-        return matchedTodos.map(t => {
-          const status = t.done ? 'sudah selesai' : 'belum selesai';
-          return `Tugas "${t.title}" (${status}) dikumpulkan pada ${formatNaturalDate(t.deadline)}.`;
-        }).join(' ');
-      }
-
-      // 4. PERTANYAAN DAFTAR TUGAS SECARA UMUM
-      if (q.includes('tugas') || q.includes('to do') || q.includes('todo') || q.includes('deadline') || q.includes('kumpulin') || q.includes('dikumpul')) {
-        const pending = state.todos.filter(t => !t.done);
-        if (!state.todos.length) {
-          return 'Belum ada tugas yang tercatat di Jejak Waktu.';
-        }
-        if (!pending.length) {
-          return `Semua ${state.todos.length} tugas di Jejak Waktu sudah selesai dikerjakan!`;
-        }
-        const listStr = pending
-          .map(t => `${t.title} (deadline ${formatNaturalDate(t.deadline)})`)
-          .join(', ');
-        return `Ada ${pending.length} dari ${state.todos.length} tugas yang belum selesai: ${listStr}.`;
-      }
-
-      // 5. PERTANYAAN JADWAL BESOK
-      if (q.includes('besok')) {
-        const tm = new Date();
-        tm.setDate(tm.getDate() + 1);
-        const items = getAgendasForIsoDate(getLocalDateISO(tm));
-        if (!items.length) {
-          return 'Besok belum ada kegiatan atau jadwal yang tercatat di Jejak Waktu.';
-        }
-        const desc = items.map(i => `${i.title} (${i.detail})`).join('; ');
-        return `Besok kamu ada: ${desc}.`;
-      }
-
-      // 6. PERTANYAAN JADWAL HARI INI (DEFAULT)
-      const todayItems = getAgendasForIsoDate(getLocalDateISO(new Date()));
-      if (!todayItems.length) {
-        return 'Hari ini belum ada kegiatan atau jadwal yang tercatat di Jejak Waktu.';
-      }
-      const desc = todayItems.map(i => `${i.title} (${i.detail})`).join('; ');
-      return `Hari ini kamu ada: ${desc}.`;
     }
 
     /* ==========================================
@@ -2193,7 +2436,7 @@
     }
 
     /* ==========================================
-       PANEL 4: FOKUS (POMODORO POPUP + TUGAS)
+       PANEL 4: FOKUS (POMODORO + DERING BERBEDA)
        ========================================== */
     let focusMode = 'pomodoro';
     let timerId = null;
@@ -2279,6 +2522,9 @@
     }
 
     function toggleTimer() {
+      // Buka kunci AudioContext saat user menekan Mulai
+      getAudioContext();
+
       if (timerRunning) {
         clearInterval(timerId);
         timerId = null;
@@ -2307,22 +2553,26 @@
 
           if (countdownSec === 0) {
             if (pomoPhase === 'focus') {
+              // FOKUS HABIS -> BUNYIKAN DERING ISTIRAHAT
+              playBreakBell();
               recordFocusMinutes(pomoConfig.focusMin, `Pomodoro Loop ${pomoCurrentLoop}/${pomoConfig.loops}`);
               pomoPhase = 'break';
               countdownSec = pomoConfig.breakMin * 60;
               updateHmsDisplay(countdownSec);
               document.getElementById('timerSubLabel').textContent =
-                `Waktu istirahat ${pomoConfig.breakMin} menit • Loop ${pomoCurrentLoop}/${pomoConfig.loops}`;
-              showToast(`Sesi fokus selesai, istirahat ${pomoConfig.breakMin} menit`);
+                `🔔 Waktu istirahat ${pomoConfig.breakMin} menit • Loop ${pomoCurrentLoop}/${pomoConfig.loops}`;
+              showToast(`Waktu fokus habis! Istirahat ${pomoConfig.breakMin} menit`);
             } else {
+              // ISTIRAHAT HABIS -> BUNYIKAN DERING MULAI BELAJAR LAGI
+              playResumeFocusBell();
               if (pomoCurrentLoop < pomoConfig.loops) {
                 pomoCurrentLoop++;
                 pomoPhase = 'focus';
                 countdownSec = pomoConfig.focusMin * 60;
                 updateHmsDisplay(countdownSec);
                 document.getElementById('timerSubLabel').textContent =
-                  `Fokus berjalan • Loop ${pomoCurrentLoop}/${pomoConfig.loops}`;
-                showToast(`Lanjut loop ${pomoCurrentLoop}/${pomoConfig.loops}`);
+                  `⏰ Mulai belajar lagi! Loop ${pomoCurrentLoop}/${pomoConfig.loops}`;
+                showToast(`Istirahat selesai! Lanjut fokus loop ${pomoCurrentLoop}/${pomoConfig.loops}`);
               } else {
                 clearInterval(timerId);
                 timerId = null;
