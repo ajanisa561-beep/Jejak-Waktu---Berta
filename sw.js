@@ -1,11 +1,12 @@
-const CACHE_NAME = 'jejak-waktu-offline-v19';
+const CACHE_NAME = 'jejak-waktu-offline-v21';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './bg-berta.jpg',
   './bg-jadwal-tugas-fokus.jpg',
-  './bg-timer%20pomodoro.jpg'
+  './bg-timer%20pomodoro.jpg',
+  './sapaan-berta.mp3'
 ];
 
 self.addEventListener('install', (event) => {
