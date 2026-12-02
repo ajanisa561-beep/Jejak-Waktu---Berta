@@ -166,7 +166,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 11px 14px;
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border-bottom: 1px solid #bae6fd;
@@ -217,11 +217,11 @@
       cursor: pointer;
     }
 
-    /* Area Teks Percakapan (Atas sampai tepat di atas mikrofon) */
+    /* Area Teks Percakapan */
     .berta-chat-feed {
       flex: 1;
       overflow-y: auto;
-      padding: 12px 12px 116px 12px;
+      padding: 12px 12px 150px 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -241,7 +241,7 @@
 
     .chat-bubble.berta {
       align-self: flex-start;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       color: #0f172a;
       border: 1px solid #bae6fd;
       border-bottom-left-radius: 4px;
@@ -256,7 +256,7 @@
 
     .chat-bubble.interim {
       align-self: flex-end;
-      background: rgba(2, 132, 199, 0.78);
+      background: rgba(2, 132, 199, 0.82);
       color: #ffffff;
       font-style: italic;
       border-bottom-right-radius: 4px;
@@ -272,27 +272,25 @@
       opacity: 0.78;
     }
 
-    /* Dock Mikrofon Tengah Bawah */
+    /* Dock Mikrofon Tengah Bawah + Input Teks Cadangan */
     .berta-mic-dock {
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
-      padding: 10px 12px 14px 12px;
+      padding: 8px 10px 10px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      background: linear-gradient(to top, rgba(255, 255, 255, 0.88) 45%, rgba(255, 255, 255, 0) 100%);
-      pointer-events: none;
+      background: linear-gradient(to top, rgba(255, 255, 255, 0.94) 68%, rgba(255, 255, 255, 0) 100%);
       z-index: 3;
     }
 
     .berta-mic-btn {
-      pointer-events: auto;
-      width: 68px;
-      height: 68px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
       border: 3.5px solid #ffffff;
       background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
@@ -310,11 +308,6 @@
       transform: scale(0.94);
     }
 
-    .berta-mic-btn.speaking {
-      background: #0ea5e9;
-      border-color: #bae6fd;
-    }
-
     .berta-mic-btn.listening {
       background: #d97706;
       border-color: #fde68a;
@@ -328,8 +321,8 @@
     }
 
     .berta-mic-btn svg {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       stroke: currentColor;
       fill: none;
       stroke-width: 2.3;
@@ -338,14 +331,40 @@
     }
 
     .berta-mic-hint {
-      pointer-events: none;
       font-size: 0.68rem;
       font-weight: 800;
       color: #0f172a;
-      background: rgba(255, 255, 255, 0.92);
-      padding: 3px 10px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 2px 10px;
       border-radius: 999px;
       border: 1px solid #bae6fd;
+    }
+
+    .berta-type-row {
+      width: 100%;
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .berta-type-row input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #bae6fd;
+      font-size: 0.8rem;
+      background: #ffffff;
+    }
+
+    .berta-send-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 0 14px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     /* ==========================================
@@ -1069,7 +1088,7 @@
             <div class="berta-chat-feed" id="bertaChatFeed">
               <div class="chat-bubble berta">
                 <span class="chat-sender-tag">Berta</span>
-                Tekan tombol mikrofon di bawah untuk mulai ngobrol dan tanya jadwal, ruangan kelas, atau deadline tugasmu.
+                Tekan tombol mikrofon di bawah lalu langsung ucapkan pertanyaanmu, atau ketik di kolom bawah ya!
               </div>
             </div>
 
@@ -1082,7 +1101,12 @@
                   <line x1="8" y1="23" x2="16" y2="23"/>
                 </svg>
               </button>
-              <span class="berta-mic-hint" id="bertaMicHint">Ketuk mikrofon untuk mulai</span>
+              <span class="berta-mic-hint" id="bertaMicHint">Ketuk mikrofon &amp; langsung bicara</span>
+
+              <div class="berta-type-row">
+                <input type="text" id="bertaTextInput" placeholder="Atau ketik pertanyaan ke Berta..." onkeydown="if(event.key==='Enter') sendTypedBertaMessage()" />
+                <button type="button" class="berta-send-btn" onclick="sendTypedBertaMessage()">Kirim</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1321,12 +1345,7 @@
        ============================================================ */
     const GCAL_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzwNoBeeSU6XKn40Y4j09Rad7VDgZtRYZhoxrk0SHNWW8llSXeJfzVBzwXPapYjwtvaSA/exec";
 
-    /* FILE AUDIO SAPAAN BERTA */
-    const CUSTOM_BERTA_AUDIO = {
-      greeting: "./sapaan-berta.mp3"
-    };
-
-    const STORAGE_KEY = 'jejak_waktu_nisa_v11';
+    const STORAGE_KEY = 'jejak_waktu_nisa_v13';
     const PANEL_NAMES = ['home', 'schedule', 'tasks', 'focus'];
     const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const DAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -1354,6 +1373,8 @@
 
     function loadState() {
       const raw = localStorage.getItem(STORAGE_KEY)
+        || localStorage.getItem('jejak_waktu_nisa_v12')
+        || localStorage.getItem('jejak_waktu_nisa_v11')
         || localStorage.getItem('jejak_waktu_nisa_v10')
         || localStorage.getItem('jejak_waktu_nisa_v9')
         || localStorage.getItem('jejak_waktu_nisa_v8');
@@ -1556,19 +1577,22 @@
     }
 
     /* ==========================================
-       BERTA: ROOM CHAT INTERAKTIF BERGILIRAN
+       BERTA: ROOM CHAT SUARA DIRECT START + TEKS
        ========================================== */
-    let bertaActive = false;
-    let bertaState = 'idle'; // 'idle' | 'greeting' | 'listening'
+    let bertaListening = false;
     let recognition = null;
-    let customAudioPlayer = null;
     let interimBubbleEl = null;
 
     function scrollChatToBottom() {
       const feed = document.getElementById('bertaChatFeed');
-      if (feed) {
-        feed.scrollTop = feed.scrollHeight;
-      }
+      if (feed) feed.scrollTop = feed.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return (str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
     }
 
     function appendChatBubble(sender, text) {
@@ -1589,7 +1613,7 @@
         interimBubbleEl.className = 'chat-bubble interim';
         feed.appendChild(interimBubbleEl);
       }
-      interimBubbleEl.innerHTML = `<span class="chat-sender-tag">Nisa (mendengarkan...)</span>${escapeHtml(text)}`;
+      interimBubbleEl.innerHTML = `<span class="chat-sender-tag">Nisa (suara terdeteksi...)</span>${escapeHtml(text)}`;
       scrollChatToBottom();
     }
 
@@ -1600,164 +1624,134 @@
       interimBubbleEl = null;
     }
 
-    function escapeHtml(str) {
-      return (str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
-
     function resetBertaChat() {
       const feed = document.getElementById('bertaChatFeed');
       feed.innerHTML = `
         <div class="chat-bubble berta">
           <span class="chat-sender-tag">Berta</span>
-          Room chat dibersihkan. Ketuk mikrofon di bawah untuk mulai bertanya lagi ya!
+          Room chat dibersihkan. Ketuk mikrofon atau ketik pertanyaanmu di bawah ya!
         </div>
       `;
     }
 
-    function setBertaVisualState(mode) {
-      bertaState = mode;
+    function sendTypedBertaMessage() {
+      const inp = document.getElementById('bertaTextInput');
+      const text = (inp.value || '').trim();
+      if (!text) return;
+      inp.value = '';
+      appendChatBubble('user', text);
+      const reply = buildBertaReplyText(text);
+      setTimeout(() => appendChatBubble('berta', reply), 180);
+    }
+
+    function setBertaMicUI(isListening, hintText) {
+      bertaListening = isListening;
       const btn = document.getElementById('bertaOrbBtn');
       const hint = document.getElementById('bertaMicHint');
       const hdr = document.getElementById('bertaHeaderStatus');
 
-      btn.classList.remove('speaking', 'listening');
-      if (mode === 'greeting') {
-        btn.classList.add('speaking');
-        hint.textContent = 'Berta menyapa... (tunggu sebentar)';
-        hdr.textContent = 'Sedang menyapa...';
-      } else if (mode === 'listening') {
-        btn.classList.add('listening');
-        hint.textContent = 'Silakan berbicara sekarang...';
-        hdr.textContent = 'Mendengarkan pertanyaanmu...';
-      } else {
-        hint.textContent = 'Ketuk mikrofon untuk mulai';
-        hdr.textContent = 'Room Chat Asisten Pribadi';
-      }
+      btn.classList.toggle('listening', isListening);
+      hint.textContent = hintText || (isListening ? 'Mendengarkan... silakan bicara' : 'Ketuk mikrofon & langsung bicara');
+      hdr.textContent = isListening ? 'Mikrofon Aktif • Silakan Bicara' : 'Room Chat Asisten Pribadi';
     }
 
-    function startListeningTurn() {
-      if (!bertaActive) return;
-
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        bertaActive = false;
-        setBertaVisualState('idle');
-        appendChatBubble('berta', 'Maaf Nisa, fitur pengenalan suara tidak tersedia di browser ini.');
+    function toggleBertaSession() {
+      if (bertaListening) {
+        bertaListening = false;
+        removeInterimBubble();
+        setBertaMicUI(false);
+        if (recognition) {
+          try { recognition.abort(); } catch (e) {}
+          recognition = null;
+        }
         return;
       }
 
-      if (!recognition) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        appendChatBubble('berta', 'Browser HP ini tidak mendukung SpeechRecognition langsung. Gunakan kolom ketik di bawah atau buka lewat Google Chrome ya!');
+        return;
+      }
+
+      appendChatBubble('berta', 'Hey Nisa, how are you? What can I do for you?');
+
+      try {
         recognition = new SpeechRec();
         recognition.lang = 'id-ID';
         recognition.interimResults = true;
-        recognition.continuous = false;
+        recognition.continuous = true;
         recognition.maxAlternatives = 1;
 
+        recognition.onstart = () => {
+          setBertaMicUI(true, 'Mikrofon aktif! Silakan bicara...');
+        };
+
+        recognition.onsoundstart = () => {
+          setBertaMicUI(true, 'Suara terdeteksi...');
+        };
+
         recognition.onresult = (event) => {
-          if (!bertaActive || bertaState !== 'listening') return;
-          let interimTranscript = '';
-          let finalTranscript = '';
+          if (!bertaListening) return;
+          let interimStr = '';
+          let finalStr = '';
 
           for (let i = event.resultIndex; i < event.results.length; i++) {
-            const res = event.results[i];
-            if (res.isFinal) {
-              finalTranscript += res[0].transcript;
+            const r = event.results[i];
+            if (r.isFinal) {
+              finalStr += r[0].transcript;
             } else {
-              interimTranscript += res[0].transcript;
+              interimStr += r[0].transcript;
             }
           }
 
-          if (interimTranscript.trim()) {
-            updateInterimBubble(interimTranscript.trim());
+          if (interimStr.trim()) {
+            updateInterimBubble(interimStr.trim());
           }
 
-          if (finalTranscript.trim()) {
-            const cleanQuestion = finalTranscript.trim();
-            appendChatBubble('user', cleanQuestion);
-            const answer = buildBertaReplyText(cleanQuestion);
+          if (finalStr.trim()) {
+            const question = finalStr.trim();
+            appendChatBubble('user', question);
+            const reply = buildBertaReplyText(question);
             setTimeout(() => {
-              if (bertaActive) {
-                appendChatBubble('berta', answer);
-              }
-            }, 250);
+              appendChatBubble('berta', reply);
+              setBertaMicUI(true, 'Silakan tanya lagi atau ketuk mic untuk berhenti');
+            }, 200);
           }
         };
 
-        recognition.onerror = () => {
+        recognition.onerror = (err) => {
           removeInterimBubble();
+          const code = err && err.error ? err.error : 'unknown';
+          if (code === 'not-allowed' || code === 'service-not-allowed') {
+            setBertaMicUI(false, 'Izin mikrofon ditolak');
+            appendChatBubble('berta', 'Izin mikrofon masih ditolak sistem. Gunakan kolom ketik di bawah untuk tanya Berta ya.');
+          } else if (code === 'network') {
+            setBertaMicUI(false, 'Koneksi suara terputus');
+            appendChatBubble('berta', 'Pengenalan suara butuh koneksi internet aktif. Pastikan data/Wi-Fi menyala atau ketik pertanyaanmu di bawah.');
+          } else if (code !== 'no-speech' && code !== 'aborted') {
+            setBertaMicUI(false, `Gangguan mic (${code})`);
+          }
         };
 
         recognition.onend = () => {
           removeInterimBubble();
-          if (bertaActive && bertaState === 'listening') {
+          if (bertaListening) {
             setTimeout(() => {
-              if (bertaActive && bertaState === 'listening') {
-                try { recognition.start(); } catch (e) {}
+              if (bertaListening && recognition) {
+                try { recognition.start(); } catch (e) { setBertaMicUI(false); }
               }
-            }, 300);
+            }, 200);
+          } else {
+            setBertaMicUI(false);
           }
         };
-      }
 
-      setBertaVisualState('listening');
-      try {
+        setBertaMicUI(true, 'Menghubungkan mikrofon...');
         recognition.start();
-      } catch (e) {}
-    }
-
-    function playGreetingThenListen() {
-      setBertaVisualState('greeting');
-      appendChatBubble('berta', 'Hey Nisa, how are you? What can I do for you?');
-
-      const url = (CUSTOM_BERTA_AUDIO.greeting || '').trim();
-      if (!url) {
-        startListeningTurn();
-        return;
-      }
-
-      try {
-        if (customAudioPlayer) {
-          customAudioPlayer.pause();
-          customAudioPlayer.currentTime = 0;
-        }
-        customAudioPlayer = new Audio(url);
-        let transitioned = false;
-        const finishGreeting = () => {
-          if (transitioned) return;
-          transitioned = true;
-          if (bertaActive) startListeningTurn();
-        };
-
-        customAudioPlayer.onended = finishGreeting;
-        customAudioPlayer.onerror = finishGreeting;
-        customAudioPlayer.play().catch(finishGreeting);
-
-        // Pengaman maksimal 5 detik jika browser menahan event onended
-        setTimeout(finishGreeting, 5000);
       } catch (e) {
-        startListeningTurn();
+        setBertaMicUI(false);
+        appendChatBubble('berta', 'Gagal menyalakan mikrofon di browser ini. Silakan ketik pertanyaanmu di kolom bawah ya!');
       }
-    }
-
-    function toggleBertaSession() {
-      if (bertaActive) {
-        bertaActive = false;
-        removeInterimBubble();
-        setBertaVisualState('idle');
-        if (recognition) {
-          try { recognition.abort(); } catch (e) {}
-        }
-        if (customAudioPlayer) {
-          try { customAudioPlayer.pause(); } catch (e) {}
-        }
-        return;
-      }
-
-      bertaActive = true;
-      playGreetingThenListen();
     }
 
     function getAgendasForIsoDate(isoStr) {
