@@ -1614,34 +1614,44 @@
       return 'prompt';
     }
 
-    async function ensurePersistentMicStream() {
-      if (cachedMicStream && cachedMicStream.getAudioTracks().some(t => t.readyState === 'live' && t.enabled)) {
-        setMicPermPillState('granted');
-        return cachedMicStream;
-      }
+    async function ensurePersistentMicStream(timeoutMs = 6000) {
+  if (cachedMicStream && cachedMicStream.getAudioTracks().some(t => t.readyState === 'live' && t.enabled)) {
+    setMicPermPillState('granted');
+    return cachedMicStream;
+  }
 
-      if (cachedMicStream) {
-        cachedMicStream.getTracks().forEach(t => t.stop());
-        cachedMicStream = null;
-      }
+  if (cachedMicStream) {
+    cachedMicStream.getTracks().forEach(t => t.stop());
+    cachedMicStream = null;
+  }
 
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true
-        }
-      });
-
-      stream.getAudioTracks().forEach(track => {
-        track.onended = () => {
-          cachedMicStream = null;
-        };
-      });
-
-      cachedMicStream = stream;
-      setMicPermPillState('granted');
-      return cachedMicStream;
+  const micPromise = navigator.mediaDevices.getUserMedia({
+    audio: {
+      echoCancellation: true,
+      noiseSuppression: true
     }
+  });
+
+  const timeoutPromise = new Promise((_, reject) => {
+    setTimeout(() => {
+      const err = new Error('WebView/HP tidak merespons permintaan mikrofon dalam batas waktu.');
+      err.name = 'MicTimeoutError';
+      reject(err);
+    }, timeoutMs);
+  });
+
+  const stream = await Promise.race([micPromise, timeoutPromise]);
+
+  stream.getAudioTracks().forEach(track => {
+    track.onended = () => {
+      cachedMicStream = null;
+    };
+  });
+
+  cachedMicStream = stream;
+  setMicPermPillState('granted');
+  return cachedMicStream;
+}
 
     async function requestMicPermissionExplicitly() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -1653,16 +1663,24 @@
         showToast('Izin mikrofon aktif & tersambung!');
         return true;
       } catch (err) {
-        const denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
-        setMicPermPillState(denied ? 'denied' : 'prompt');
-        appendChatBubble(
-          'berta',
-          `Izin mikrofon belum aktif (${err?.name || 'Error'}). Di WebIntoApp (appid=1826838), pastikan izin mikrofon dicentang lalu rebuild APK, atau aktifkan izin mikrofon di setelan aplikasi HP.`
-        );
-        return false;
-      }
-    }
+  isRecordingVoice = false;
+  const isDenied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+  const isTimeout = err && err.name === 'MicTimeoutError';
+  setMicPermPillState(isDenied ? 'denied' : 'prompt');
+  setMicButtonVisual('idle', isTimeout ? 'Mikrofon tidak merespons (timeout)' : `Mikrofon gagal (${err?.name || 'Error'})`);
 
+  if (isTimeout) {
+    appendChatBubble(
+      'berta',
+      'Permintaan mikrofon menggantung di WebView aplikasi (padahal izin HP sudah aktif). Ini biasanya terjadi jika pembungkus APK tidak meneruskan izin WebView ke halaman. Kamu bisa tetap mengetik perintah di kolom bawah, atau membuka Jejak Waktu di browser HP / membungkus ulang dengan Capacitor atau Android Studio WebView yang menangani onPermissionRequest.'
+    );
+  } else {
+    appendChatBubble(
+      'berta',
+      `Mikrofon gagal dibuka (${err?.name || 'Error'}: ${err?.message || 'izin ditolak'}). Pastikan izin mikrofon aktif di setelan HP dan WebView aplikasi.`
+    );
+  }
+}
     /* ==========================================
        WEB AUDIO: DERING 10 DETIK (ISTIRAHAT VS BELAJAR)
        ========================================== */
