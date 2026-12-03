@@ -144,7 +144,7 @@
     }
 
     /* ==========================================
-       PANEL 1: ROOM CHAT BERTA (FLEX ANTI-TUMPUK HP)
+       PANEL 1: ROOM CHAT BERTA (GOOGLE AI AUDIO)
        ========================================== */
     .berta-room-card {
       position: relative;
@@ -168,6 +168,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
       padding: 10px 12px;
       background: rgba(255, 255, 255, 0.92);
       border-bottom: 1px solid #bae6fd;
@@ -178,6 +179,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
     }
 
     .berta-avatar-dot {
@@ -191,6 +193,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .berta-room-title strong {
@@ -202,15 +205,19 @@
 
     .berta-room-title span {
       display: block;
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       color: var(--primary-dark);
       font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .berta-header-actions {
       display: flex;
       align-items: center;
       gap: 5px;
+      flex-shrink: 0;
     }
 
     .btn-clear-chat {
@@ -234,6 +241,32 @@
       background: #fef3c7;
       border-color: #fcd34d;
       color: #92400e;
+    }
+
+    .mic-perm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      color: #0369a1;
+      cursor: pointer;
+    }
+
+    .mic-perm-pill.granted {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .mic-perm-pill.denied {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
     }
 
     /* Area Teks Percakapan (Flex Grow) */
@@ -301,7 +334,7 @@
       opacity: 0.78;
     }
 
-    /* Dock Mikrofon Bawah (Flex Shrink 0 - Tidak Menutupi & Tidak Tertutup) */
+    /* Dock Mikrofon Bawah */
     .berta-mic-dock {
       flex-shrink: 0;
       padding: 8px 10px 10px 10px;
@@ -1173,6 +1206,9 @@
             </div>
 
             <div class="berta-mic-dock">
+              <button type="button" class="mic-perm-pill" id="micPermPill" onclick="requestMicPermissionExplicitly()">
+                <span>🎤 Izin Mik: Cek...</span>
+              </button>
               <button type="button" class="berta-mic-btn" id="bertaOrbBtn" onclick="toggleBertaVoiceRecord()" aria-label="Rekam Suara Berta">
                 <svg id="bertaMicIcon" viewBox="0 0 24 24">
                   <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
@@ -1448,7 +1484,7 @@
       greeting: "./sapaan-berta.mp3"
     };
 
-    const STORAGE_KEY = 'jejak_waktu_nisa_v22';
+    const STORAGE_KEY = 'jejak_waktu_nisa_v23';
     const GEMINI_KEY_STORAGE = 'jejak_waktu_gemini_api_key';
     const GEMINI_MODEL_NAME = 'gemini-3.5-flash-lite';
     const PANEL_NAMES = ['home', 'schedule', 'tasks', 'focus'];
@@ -1480,6 +1516,7 @@
 
     function loadState() {
       const raw = localStorage.getItem(STORAGE_KEY)
+        || localStorage.getItem('jejak_waktu_nisa_v22')
         || localStorage.getItem('jejak_waktu_nisa_v21')
         || localStorage.getItem('jejak_waktu_nisa_v19')
         || localStorage.getItem('jejak_waktu_nisa_v16')
@@ -1519,6 +1556,7 @@
       }
 
       updateGeminiKeyBadge();
+      refreshMicPermissionBadge();
       setFocusMode('pomodoro');
       renderAll();
     }
@@ -1536,6 +1574,59 @@
 
     function toggleBox(id) {
       document.getElementById(id).classList.toggle('open');
+    }
+
+    /* ==========================================
+       CEK & MINTA IZIN MIKROFON (WEB / APK)
+       ========================================== */
+    function setMicPermPillState(status) {
+      const pill = document.getElementById('micPermPill');
+      if (!pill) return;
+      pill.classList.remove('granted', 'denied');
+      if (status === 'granted') {
+        pill.classList.add('granted');
+        pill.innerHTML = '<span>🎤 Izin Mik: Aktif</span>';
+      } else if (status === 'denied') {
+        pill.classList.add('denied');
+        pill.innerHTML = '<span>🎤 Izin Mik: Diblokir (Ketuk)</span>';
+      } else {
+        pill.innerHTML = '<span>🎤 Izin Mik: Minta / Cek</span>';
+      }
+    }
+
+    async function refreshMicPermissionBadge() {
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          const perm = await navigator.permissions.query({ name: 'microphone' });
+          setMicPermPillState(perm.state);
+          perm.onchange = () => setMicPermPillState(perm.state);
+          return perm.state;
+        }
+      } catch (e) {}
+      setMicPermPillState('prompt');
+      return 'prompt';
+    }
+
+    async function requestMicPermissionExplicitly() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        appendChatBubble('berta', 'Perangkat/browser ini tidak menyediakan API getUserMedia mikrofon.');
+        return false;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        setMicPermPillState('granted');
+        showToast('Izin mikrofon aktif!');
+        return true;
+      } catch (err) {
+        const denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+        setMicPermPillState(denied ? 'denied' : 'prompt');
+        appendChatBubble(
+          'berta',
+          `Izin mikrofon belum aktif (${err?.name || 'Error'}). Jika memakai APK, pastikan izin mikrofon/RECORD_AUDIO diizinkan di setelan aplikasi/WebView HP.`
+        );
+        return false;
+      }
     }
 
     /* ==========================================
@@ -2029,7 +2120,6 @@ Wajib balas HANYA dalam format JSON valid:
     async function toggleBertaVoiceRecord() {
       if (isProcessingVoice) return;
 
-      // 1. Jika sedang merekam -> STOP & kirim ke Gemini
       if (isRecordingVoice && mediaRecorder) {
         isRecordingVoice = false;
         setMicButtonVisual('processing', 'Menyelesaikan rekaman...');
@@ -2042,7 +2132,6 @@ Wajib balas HANYA dalam format JSON valid:
         return;
       }
 
-      // 2. Cek API Key
       if (!getGeminiApiKey()) {
         openGeminiKeyModal();
         showToast('Isi Gemini API Key dulu ya');
@@ -2050,11 +2139,11 @@ Wajib balas HANYA dalam format JSON valid:
       }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        appendChatBubble('berta', 'Browser HP ini belum mendukung perekaman mikrofon. Pastikan dibuka lewat Google Chrome dengan alamat HTTPS.');
+        setMicPermPillState('denied');
+        appendChatBubble('berta', 'Browser/APK ini belum mendukung perekaman mikrofon.');
         return;
       }
 
-      // 3. Putar sapaan ikonik Berta DULU sebelum buka mikrofon agar tidak bentrok saluran audio Android!
       if (!hasGreetedThisSession && CUSTOM_BERTA_AUDIO.greeting) {
         hasGreetedThisSession = true;
         appendChatBubble('berta', 'Hey Nisa, how are you? What can I do for you?');
@@ -2062,10 +2151,10 @@ Wajib balas HANYA dalam format JSON valid:
         await playGreetingAudioSafe();
       }
 
-      // 4. Buka mikrofon & langsung mulai merekam (tanpa mimeType kaku agar 100% kompatibel di semua HP Android)
       try {
-        setMicButtonVisual('processing', 'Membuka mikrofon HP...');
+        setMicButtonVisual('processing', 'Meminta & membuka mikrofon...');
         activeMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        setMicPermPillState('granted');
         audioChunks = [];
 
         mediaRecorder = new MediaRecorder(activeMicStream);
@@ -2129,8 +2218,13 @@ Wajib balas HANYA dalam format JSON valid:
         setMicButtonVisual('recording', 'MEREKAM • Silakan bicara, ketuk merah jika selesai');
       } catch (err) {
         isRecordingVoice = false;
-        setMicButtonVisual('idle', `Mikrofon HP gagal (${err.name || 'Error'})`);
-        appendChatBubble('berta', `Mikrofon HP gagal dibuka (${err.name}: ${err.message || 'izin ditolak'}). Ketuk ikon gembok/setelan di sebelah alamat web Chrome lalu pilih Izin -> Mikrofon -> Izinkan ya.`);
+        const isDenied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+        setMicPermPillState(isDenied ? 'denied' : 'prompt');
+        setMicButtonVisual('idle', `Mikrofon gagal (${err?.name || 'Error'})`);
+        appendChatBubble(
+          'berta',
+          `Mikrofon gagal dibuka (${err?.name || 'Error'}: ${err?.message || 'izin ditolak'}). Jika ini APK, cek izin mikrofon/RECORD_AUDIO di setelan aplikasi HP atau izinkan akses mik di WebView.`
+        );
       }
     }
 
